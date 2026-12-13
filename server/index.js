@@ -27,7 +27,6 @@ app.use(cors({
 
 app.use(express.json());
 
-// Routes
 const authRouter = require('./routes/authRouter');
 app.use('/api/auth', authRouter);
 
@@ -37,7 +36,16 @@ app.use('/api/jobs', jobRouter);
 const applicationRouter = require('./routes/applicationRouter');
 app.use('/api/applications', applicationRouter);
 
-// Diagnostic endpoint
+app.get('/health', async (req, res) => {
+  try {
+    await sequelize.query('SELECT 1');
+    res.status(200).json({ status: 'ok' });
+  } catch (err) {
+    console.error('Health check DB error:', err.message);
+    res.status(503).json({ status: 'database unreachable' });
+  }
+});
+
 app.get('/api/debug/routes', (req, res) => {
   res.json({
     message: 'Current SkillMatch backend is running',
