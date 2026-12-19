@@ -6,42 +6,42 @@ import api from "../api/axios";
 // ============================================================
 
 const IconSearch = () => (
-  <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
-    <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+    <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="1.5" />
     <path
       d="M20 20L16.65 16.65"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="1.5"
       strokeLinecap="round"
     />
   </svg>
 );
 
 const IconPin = () => (
-  <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
     <path
       d="M12 22s7-7.58 7-12.5A7 7 0 0 0 5 9.5C5 14.42 12 22 12 22Z"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="1.5"
       strokeLinejoin="round"
     />
-    <circle cx="12" cy="9.5" r="2.5" stroke="currentColor" strokeWidth="2" />
+    <circle cx="12" cy="9.5" r="2.5" stroke="currentColor" strokeWidth="1.5" />
   </svg>
 );
 
 const IconClose = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
     <path
       d="M6 6L18 18M18 6L6 18"
       stroke="currentColor"
-      strokeWidth="2.2"
+      strokeWidth="1.5"
       strokeLinecap="round"
     />
   </svg>
 );
 
 const IconEmpty = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
     <rect
       x="3"
       y="7"
@@ -49,36 +49,36 @@ const IconEmpty = () => (
       height="14"
       rx="2"
       stroke="currentColor"
-      strokeWidth="1.8"
+      strokeWidth="1.5"
     />
     <path
       d="M3 7L7 3H17L21 7"
       stroke="currentColor"
-      strokeWidth="1.8"
+      strokeWidth="1.5"
       strokeLinejoin="round"
     />
     <path
       d="M9 11H15"
       stroke="currentColor"
-      strokeWidth="1.8"
+      strokeWidth="1.5"
       strokeLinecap="round"
     />
   </svg>
 );
 
 const IconUpload = () => (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
     <path
       d="M12 16V4M12 4L7 9M12 4L17 9"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
     />
     <path
       d="M4 16V18C4 19.1 4.9 20 6 20H18C19.1 20 20 19.1 20 18V16"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="1.5"
       strokeLinecap="round"
     />
   </svg>
@@ -90,8 +90,8 @@ const ScoreRing = ({
   value,
   size = 40,
   stroke = 4,
-  trackColor = "#dbeafe",
-  fillColor = "#2563eb",
+  trackColor = "rgba(23, 23, 23, 0.1)",
+  fillColor = "#171717",
 }) => {
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -124,7 +124,7 @@ const ScoreRing = ({
         strokeDasharray={circumference}
         strokeDashoffset={offset}
         transform={`rotate(-90 ${size / 2} ${size / 2})`}
-        style={{ transition: "stroke-dashoffset 0.7s cubic-bezier(.4,0,.2,1)" }}
+        style={{ transition: "stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1)" }}
       />
     </svg>
   );
@@ -403,16 +403,8 @@ const ApplicantDashboard = () => {
         <section className="sm-search-section">
           <div className="sm-search-container">
             <div className="sm-hero-copy">
-              <span className="sm-eyebrow">AI-powered job matching</span>
-              <h1>
-                Find work that
-                <br />
-                fits your skills.
-              </h1>
-              <p>
-                Discover opportunities and see how well your resume matches each
-                role.
-              </p>
+              <h1>Find roles that fit your resume</h1>
+              <p>Apply to a role and upload your resume to see how well it fits</p>
             </div>
 
             <div className="sm-search-box">
@@ -537,16 +529,8 @@ const ApplicantDashboard = () => {
               </div>
 
               <div className="ai-sidebar-card">
-                <div className="ai-sidebar-label">SkillMatch AI</div>
-                <h4>
-                  Let your resume
-                  <br />
-                  do the matching.
-                </h4>
-                <p>
-                  Upload your resume after applying to see your compatibility
-                  with the role.
-                </p>
+                <h4>Check your fit</h4>
+                <p>Apply to a role, then upload your resume to see how well it matches</p>
               </div>
             </aside>
 
@@ -555,9 +539,9 @@ const ApplicantDashboard = () => {
               <div className="job-list-header">
                 <div>
                   <span className="results-count">
-                    {pagination.total} opportunities
+                    {pagination.total} roles
                   </span>
-                  <h2>Jobs for you</h2>
+                  <h2>Open roles</h2>
                 </div>
                 <select className="sort-select" defaultValue="relevance">
                   <option value="relevance">Most relevant</option>
@@ -570,8 +554,8 @@ const ApplicantDashboard = () => {
                   <div className="empty-icon">
                     <IconEmpty />
                   </div>
-                  <h3>No jobs found</h3>
-                  <p>Try changing your search or filters.</p>
+                  <h3>No roles found</h3>
+                  <p>Try changing your search or filters</p>
                 </div>
               ) : (
                 filteredJobs.map((job) => {
@@ -591,16 +575,18 @@ const ApplicantDashboard = () => {
                     >
                       <div className="job-card-top">
                         <div className="company-logo">
-                          {job.company?.charAt(0).toUpperCase() || "C"}
+                          {(job.company || job.title || "")
+                            .charAt(0)
+                            .toUpperCase()}
                         </div>
 
                         <div className="job-card-content">
                           <div className="job-card-title-row">
                             <div>
                               <h3>{job.title}</h3>
-                              <p className="company-name">
-                                {job.company || "Company"}
-                              </p>
+                              {job.company && (
+                                <p className="company-name">{job.company}</p>
+                              )}
                             </div>
                             {applied && (
                               <span className="applied-badge">Applied</span>
@@ -641,7 +627,7 @@ const ApplicantDashboard = () => {
                             <ScoreRing value={score} size={34} stroke={3} />
                             <span className="mini-score-num">{score}</span>
                           </div>
-                          <span>AI fit match</span>
+                          <span>Fit score</span>
                         </div>
                       )}
                     </article>
@@ -676,19 +662,19 @@ const ApplicantDashboard = () => {
                   <div className="empty-icon">
                     <IconEmpty />
                   </div>
-                  <h3>Select a job</h3>
-                  <p>Choose an opportunity to see its details.</p>
+                  <h3>Select a role</h3>
+                  <p>Choose a role to see its details</p>
                 </div>
               ) : (
                 <div className="details-inner" key={selectedJob.id}>
-                  <div className="details-company">
-                    <div className="details-logo">
-                      {selectedJob.company?.charAt(0).toUpperCase() || "C"}
+                  {selectedJob.company && (
+                    <div className="details-company">
+                      <div className="details-logo">
+                        {selectedJob.company.charAt(0).toUpperCase()}
+                      </div>
+                      <span>{selectedJob.company}</span>
                     </div>
-                    <div>
-                      <span>{selectedJob.company || "Company"}</span>
-                    </div>
-                  </div>
+                  )}
 
                   <h1>{selectedJob.title}</h1>
 
@@ -714,7 +700,7 @@ const ApplicantDashboard = () => {
                         className="apply-button"
                         onClick={() => handleApply(selectedJob.id)}
                       >
-                        Apply for this job
+                        Apply
                       </button>
                     )}
                   </div>
@@ -730,12 +716,8 @@ const ApplicantDashboard = () => {
                     if (!application) {
                       return (
                         <div className="ai-match-card">
-                          <div className="ai-label">SkillMatch AI</div>
-                          <h3>See how well you match</h3>
-                          <p>
-                            Apply for this role and upload your resume to get an
-                            AI-powered fit analysis.
-                          </p>
+                          <h3>Check your fit</h3>
+                          <p>Apply, then upload your resume to get a fit score</p>
                         </div>
                       );
                     }
@@ -743,12 +725,8 @@ const ApplicantDashboard = () => {
                     if (!application.resume_url) {
                       return (
                         <div className="ai-match-card">
-                          <div className="ai-label">SkillMatch AI</div>
                           <h3>Upload your resume</h3>
-                          <p>
-                            Your application is ready. Upload a PDF resume to
-                            calculate your AI fit score.
-                          </p>
+                          <p>Upload a PDF resume to calculate your fit score</p>
                           <label className="resume-upload">
                             <input
                               type="file"
@@ -763,7 +741,7 @@ const ApplicantDashboard = () => {
                             <IconUpload />
                             <span>
                               {uploadingId === application.id
-                                ? "Uploading..."
+                                ? "Uploading"
                                 : "Upload PDF resume"}
                             </span>
                           </label>
@@ -774,16 +752,15 @@ const ApplicantDashboard = () => {
                     if (["pending", "processing"].includes(status)) {
                       return (
                         <div className="ai-match-card processing">
-                          <div className="ai-label">SkillMatch AI</div>
                           <h3>Analysing your resume</h3>
                           <p>
                             We're comparing your experience and skills with this
-                            role.
+                            role
                           </p>
                           <div className="loading-line">
                             <span />
                           </div>
-                          <small>This usually takes a few moments.</small>
+                          <small>This usually takes a few moments</small>
                         </div>
                       );
                     }
@@ -791,7 +768,6 @@ const ApplicantDashboard = () => {
                     if (status === "failed" || status === "error") {
                       return (
                         <div className="ai-match-card error-card">
-                          <div className="ai-label">SkillMatch AI</div>
                           <h3>Analysis unavailable</h3>
                           <p>
                             We couldn't calculate your fit score right now.
@@ -805,7 +781,6 @@ const ApplicantDashboard = () => {
                       <div className="ai-result-card">
                         <div className="ai-result-header">
                           <div>
-                            <div className="ai-label">SkillMatch AI</div>
                             <h3>Your fit for this role</h3>
                           </div>
                           <div className="large-score-ring-wrap">
@@ -857,9 +832,8 @@ const ApplicantDashboard = () => {
           <section className="applications-page">
             <div className="applications-heading">
               <div>
-                <span className="sm-eyebrow">Your activity</span>
                 <h1>My applications</h1>
-                <p>Track your applications and AI compatibility results.</p>
+                <p>Track your applications and fit scores</p>
               </div>
               <div className="application-count">
                 {myApplications.length}
@@ -926,9 +900,7 @@ const ApplicantDashboard = () => {
 
                         {!application.resume_url ? (
                           <div className="application-upload">
-                            <p>
-                              Upload your resume to receive your AI fit score.
-                            </p>
+                            <p>Upload your resume to get your fit score</p>
                             <label className="resume-upload">
                               <input
                                 type="file"
@@ -943,7 +915,7 @@ const ApplicantDashboard = () => {
                               <IconUpload />
                               <span>
                                 {uploadingId === application.id
-                                  ? "Uploading..."
+                                  ? "Uploading"
                                   : "Upload resume"}
                               </span>
                             </label>
@@ -951,7 +923,7 @@ const ApplicantDashboard = () => {
                         ) : status === "pending" || status === "processing" ? (
                           <div className="score-pending">
                             <div className="small-loader" />
-                            <span>AI analysis in progress</span>
+                            <span>Analysing your resume</span>
                           </div>
                         ) : (
                           <div className="application-score">
@@ -966,7 +938,7 @@ const ApplicantDashboard = () => {
                               </span>
                             </div>
                             <div className="app-score-text">
-                              <span className="score-label">AI fit score</span>
+                              <span className="score-label">Fit score</span>
                               <strong>
                                 {score !== null ? `${score}%` : "--"}
                               </strong>
@@ -1010,307 +982,323 @@ const ApplicantDashboard = () => {
       <style>{`
         * { box-sizing: border-box; }
 
+        .skillmatch-page, .skillmatch-navbar {
+          --bg: #fafafa;
+          --card: #ffffff;
+          --raised: #f4f4f5;
+          --line: rgba(23, 23, 23, 0.1);
+          --line-strong: rgba(23, 23, 23, 0.24);
+          --ink: #171717;
+          --text-2: #525252;
+          --muted: #737373;
+          --positive: #15803d;
+          --ease: cubic-bezier(0.22, 1, 0.36, 1);
+          --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+
         .skillmatch-page {
           min-height: 100vh;
-          background: #f7f9fc;
-          color: #172033;
-          font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+          background: var(--bg);
+          color: var(--ink);
+          font-family: Geist, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+          font-size: 14px;
+          line-height: 20px;
+        }
+        .skillmatch-page button, .skillmatch-page input, .skillmatch-page select { font-family: inherit; }
+        .skillmatch-page button:focus-visible,
+        .skillmatch-page select:focus-visible,
+        .skillmatch-page .resume-upload:focus-within {
+          outline: 2px solid var(--ink);
+          outline-offset: 2px;
+        }
+
+        .results-count, .job-salary, .details-salary, .mini-score-num, .large-score,
+        .app-score-num, .application-score strong, .application-count, .job-pagination span {
+          font-family: var(--mono);
+          font-variant-numeric: tabular-nums;
         }
 
         /* HERO */
-        .sm-search-section {
-          background:
-            radial-gradient(circle at 5% 20%, #dbeafe 0, transparent 30%),
-            radial-gradient(circle at 90% 20%, #e0e7ff 0, transparent 30%),
-            #f5f8ff;
-          border-bottom: 1px solid #e5eaf2;
-        }
-        .sm-search-container { max-width: 1440px; margin: auto; padding: 48px 40px 52px; }
-        .sm-hero-copy { margin-bottom: 30px; }
-        .sm-eyebrow {
-          color: #2563eb;
-          font-size: 11px;
-          font-weight: 800;
-          text-transform: uppercase;
-          letter-spacing: 1.2px;
-        }
+        .sm-search-section { background: var(--bg); border-bottom: 1px solid var(--line); }
+        .sm-search-container { max-width: 1440px; margin: auto; padding: 48px 32px 48px; }
+        .sm-hero-copy { margin-bottom: 32px; }
         .sm-hero-copy h1 {
-          margin: 10px 0 12px;
-          font-family: Georgia, "Times New Roman", serif;
-          font-size: clamp(40px, 5vw, 62px);
-          line-height: 1.03;
-          letter-spacing: -2.5px;
+          margin: 0 0 12px;
+          font-size: clamp(32px, 4vw, 44px);
+          font-weight: 500;
+          line-height: 1.1;
+          letter-spacing: -0.02em;
         }
-        .sm-hero-copy p { max-width: 550px; margin: 0; color: #667085; font-size: 16px; line-height: 1.6; }
+        .sm-hero-copy p { max-width: 560px; margin: 0; color: var(--text-2); font-size: 16px; line-height: 24px; }
 
         .sm-search-box {
           max-width: 1000px;
-          min-height: 68px;
+          min-height: 64px;
           display: flex;
           align-items: center;
           padding: 8px;
-          background: white;
-          border: 1px solid #d9e0e8;
-          border-radius: 14px;
-          box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 12px 32px rgba(16,24,40,0.07);
-          transition: box-shadow 0.2s ease;
+          background: var(--card);
+          border: 1px solid var(--line);
+          border-radius: 16px;
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+          transition: border-color 0.15s var(--ease);
         }
-        .sm-search-box:focus-within {
-          box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 16px 40px rgba(37,99,235,0.14);
-          border-color: #bcd0f7;
-        }
-        .sm-search-field { flex: 1; display: flex; align-items: center; gap: 12px; padding: 0 18px; }
+        .sm-search-box:focus-within { border-color: var(--ink); }
+        .sm-search-field { flex: 1; display: flex; align-items: center; gap: 12px; padding: 0 16px; }
         .sm-search-field input {
           width: 100%; border: none; outline: none; background: transparent;
-          font-size: 14px; color: #172033;
+          font-size: 14px; color: var(--ink);
         }
-        .sm-search-field input::placeholder { color: #98a2b3; }
-        .search-icon, .location-icon { color: #2563eb; display: flex; }
-        .search-divider { width: 1px; height: 34px; background: #e4e7ec; }
+        .sm-search-field input::placeholder { color: var(--muted); }
+        .search-icon, .location-icon { color: var(--muted); display: flex; }
+        .search-divider { width: 1px; height: 32px; background: var(--line); }
         .sm-search-button {
-          height: 52px; padding: 0 28px;
-          border: none; border-radius: 9px;
-          background: #2563eb; color: white;
-          font-size: 14px; font-weight: 700;
+          height: 48px; padding: 0 24px;
+          border: none; border-radius: 8px;
+          background: var(--ink); color: #fff;
+          font-size: 14px; font-weight: 500;
           cursor: pointer;
-          transition: background 0.15s ease, transform 0.1s ease;
+          transition: background-color 0.15s var(--ease), transform 0.15s var(--ease);
         }
-        .sm-search-button:hover { background: #1d4ed8; }
+        .sm-search-button:hover { background: #404040; }
         .sm-search-button:active { transform: scale(0.98); }
 
         /* MESSAGE */
         .sm-message {
-          max-width: 1360px; margin: 16px auto 0; padding: 12px 18px;
+          max-width: 1376px; margin: 16px auto 0; padding: 12px 16px;
           display: flex; align-items: center; justify-content: space-between;
-          background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 9px;
-          color: #1d4ed8; font-size: 13px;
+          background: var(--raised); border: 1px solid var(--line); border-radius: 8px;
+          color: var(--text-2); font-size: 13px;
         }
         .sm-message button {
-          border: none; background: transparent; color: #2563eb;
-          cursor: pointer; display: flex; padding: 4px;
+          border: none; background: transparent; color: var(--muted);
+          cursor: pointer; display: flex; padding: 4px; border-radius: 4px;
+          transition: color 0.15s var(--ease);
         }
+        .sm-message button:hover { color: var(--ink); }
 
         /* MAIN */
-        .sm-main { max-width: 1440px; margin: auto; padding: 32px 40px 70px; }
+        .sm-main { max-width: 1440px; margin: auto; padding: 32px 32px 64px; }
         .sm-job-layout {
           display: grid;
-          grid-template-columns: 220px minmax(340px, 0.9fr) minmax(420px, 1.15fr);
+          grid-template-columns: 240px minmax(340px, 0.9fr) minmax(420px, 1.15fr);
           gap: 24px;
           align-items: start;
         }
 
         /* FILTER */
-        .sm-filter-sidebar { background: white; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; }
-        .filter-header { padding: 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #eaecf0; }
-        .filter-header h3 { margin: 0; font-size: 15px; }
-        .filter-header button { border: none; background: none; color: #2563eb; font-size: 12px; font-weight: 600; cursor: pointer; }
-        .filter-section { padding: 20px; border-bottom: 1px solid #eaecf0; }
-        .filter-section label { display: block; margin-bottom: 10px; color: #344054; font-size: 12px; font-weight: 700; }
+        .sm-filter-sidebar { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+        .filter-header { padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+        .filter-header h3 { margin: 0; font-size: 14px; font-weight: 500; }
+        .filter-header button { border: none; background: none; color: var(--muted); font-size: 13px; cursor: pointer; transition: color 0.15s var(--ease); }
+        .filter-header button:hover { color: var(--ink); }
+        .filter-section { padding: 16px 20px; border-bottom: 1px solid var(--line); }
+        .filter-section label { display: block; margin-bottom: 8px; color: var(--muted); font-size: 12px; font-weight: 400; }
         .filter-option {
-          width: 100%; display: flex; align-items: center; gap: 9px; padding: 8px 0;
-          border: none; background: transparent; color: #667085; font-size: 13px;
-          text-align: left; cursor: pointer; transition: color 0.15s ease;
+          width: 100%; display: flex; align-items: center; gap: 8px; padding: 6px 0;
+          border: none; background: transparent; color: var(--text-2); font-size: 14px;
+          text-align: left; cursor: pointer; transition: color 0.15s var(--ease);
         }
-        .filter-option:hover { color: #172033; }
-        .filter-option.selected { color: #2563eb; font-weight: 600; }
-        .filter-radio { width: 15px; height: 15px; border: 1px solid #cbd5e1; border-radius: 50%; position: relative; transition: border-color 0.15s ease; }
-        .filter-option.selected .filter-radio { border-color: #2563eb; }
+        .filter-option:hover { color: var(--ink); }
+        .filter-option.selected { color: var(--ink); font-weight: 500; }
+        .filter-radio { width: 16px; height: 16px; border: 1px solid var(--line-strong); border-radius: 50%; position: relative; flex-shrink: 0; transition: border-color 0.15s var(--ease); }
+        .filter-option.selected .filter-radio { border-color: var(--ink); }
         .filter-option.selected .filter-radio::after {
-          content: ""; position: absolute; width: 7px; height: 7px;
-          left: 3px; top: 3px; background: #2563eb; border-radius: 50%;
+          content: ""; position: absolute; width: 8px; height: 8px;
+          left: 3px; top: 3px; background: var(--ink); border-radius: 50%;
         }
-        .ai-sidebar-card { margin: 16px; padding: 18px; background: #eff6ff; border: 1px solid #dbeafe; border-radius: 10px; }
-        .ai-sidebar-label, .ai-label { color: #2563eb; font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
-        .ai-sidebar-card h4 { margin: 8px 0; font-family: Georgia, serif; font-size: 18px; line-height: 1.2; }
-        .ai-sidebar-card p { margin: 0; color: #667085; font-size: 12px; line-height: 1.5; }
+        .ai-sidebar-card { margin: 16px; padding: 16px; background: var(--raised); border-radius: 8px; }
+        .ai-sidebar-card h4 { margin: 0 0 4px; font-size: 14px; font-weight: 500; line-height: 20px; }
+        .ai-sidebar-card p { margin: 0; color: var(--text-2); font-size: 13px; line-height: 20px; }
 
         /* JOB LIST */
         .job-list-header { margin-bottom: 16px; display: flex; align-items: flex-end; justify-content: space-between; }
-        .results-count { color: #98a2b3; font-size: 12px; }
-        .job-list-header h2 { margin: 4px 0 0; font-size: 22px; letter-spacing: -0.4px; }
-        .sort-select { padding: 9px 12px; background: white; border: 1px solid #d9dee7; border-radius: 8px; color: #344054; font-size: 12px; outline: none; }
+        .results-count { color: var(--muted); font-size: 12px; line-height: 16px; }
+        .job-list-header h2 { margin: 4px 0 0; font-size: 24px; font-weight: 500; line-height: 28px; }
+        .sort-select { padding: 8px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; color: var(--text-2); font-size: 13px; outline: none; }
 
         /* JOB CARD */
         .job-card {
           position: relative; margin-bottom: 12px; padding: 20px;
-          background: white; border: 1px solid #e4e7ec; border-radius: 12px;
+          background: var(--card); border: 1px solid var(--line); border-radius: 12px;
           cursor: pointer;
-          transition: border-color 0.2s ease, box-shadow 0.25s ease, transform 0.2s ease;
+          transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
         }
-        .job-card:hover {
-          border-color: #93c5fd;
-          box-shadow: 0 2px 4px rgba(16,24,40,0.03), 0 12px 28px rgba(37,99,235,0.1);
-          transform: translateY(-2px);
-        }
-        .job-card.selected {
-          border-color: #2563eb;
-          box-shadow: 0 0 0 1px #2563eb, 0 2px 4px rgba(16,24,40,0.03), 0 12px 28px rgba(37,99,235,0.1);
-        }
-        .job-card-top { display: flex; gap: 14px; }
+        .job-card:hover { border-color: var(--line-strong); }
+        .job-card.selected { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+        .job-card-top { display: flex; gap: 16px; }
         .company-logo, .details-logo {
-          width: 44px; height: 44px; flex-shrink: 0;
+          width: 40px; height: 40px; flex-shrink: 0;
           display: flex; align-items: center; justify-content: center;
-          background: #eff6ff; border: 1px solid #dbeafe; border-radius: 10px;
-          color: #2563eb; font-weight: 800;
+          background: var(--raised); border: 1px solid var(--line); border-radius: 8px;
+          color: var(--ink); font-size: 16px; font-weight: 500;
         }
         .job-card-content { flex: 1; min-width: 0; }
         .job-card-title-row { display: flex; justify-content: space-between; gap: 12px; }
-        .job-card h3 { margin: 0; font-size: 16px; line-height: 1.3; }
-        .company-name { margin: 4px 0 0; color: #667085; font-size: 13px; }
+        .job-card h3 { margin: 0; font-size: 16px; font-weight: 500; line-height: 24px; }
+        .company-name { margin: 0; color: var(--text-2); font-size: 13px; line-height: 20px; }
         .applied-badge {
-          white-space: nowrap; height: fit-content; padding: 5px 8px;
-          background: #ecfdf3; color: #027a48; border-radius: 6px;
-          font-size: 10px; font-weight: 700;
+          white-space: nowrap; height: fit-content; display: inline-flex; align-items: center; gap: 6px;
+          color: var(--positive); font-size: 12px; line-height: 16px;
         }
-        .job-meta { margin-top: 13px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: #667085; font-size: 12px; }
-        .job-meta-item { display: inline-flex; align-items: center; gap: 5px; }
-        .job-meta-item svg { color: #98a2b3; flex-shrink: 0; }
-        .meta-dot { color: #cbd5e1; }
-        .job-salary { margin-top: 9px; color: #344054; font-size: 12px; font-weight: 600; }
-        .job-skills { margin-top: 13px; display: flex; flex-wrap: wrap; gap: 6px; }
-        .job-skills span { padding: 4px 8px; background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 6px; color: #475467; font-size: 10px; }
+        .applied-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--positive); }
+        .job-meta { margin-top: 12px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: var(--text-2); font-size: 13px; line-height: 20px; }
+        .job-meta-item { display: inline-flex; align-items: center; gap: 4px; }
+        .job-meta-item svg { color: var(--muted); flex-shrink: 0; }
+        .meta-dot { color: var(--muted); }
+        .job-salary { margin-top: 8px; color: var(--ink); font-size: 13px; line-height: 20px; }
+        .job-skills { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+        .job-skills span { padding: 4px 8px; background: var(--raised); border-radius: 6px; color: var(--text-2); font-size: 12px; line-height: 16px; }
 
         .mini-score {
-          margin-top: 16px; padding-top: 14px;
-          display: flex; align-items: center; gap: 10px;
-          border-top: 1px solid #edf0f4;
+          margin-top: 16px; padding-top: 16px;
+          display: flex; align-items: center; gap: 12px;
+          border-top: 1px solid var(--line);
         }
-        .mini-score-ring-wrap { position: relative; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; }
-        .mini-score-num { position: absolute; font-size: 9px; font-weight: 800; color: #2563eb; }
-        .mini-score > span { color: #667085; font-size: 11px; }
+        .mini-score-ring-wrap { position: relative; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
+        .mini-score-num { position: absolute; font-size: 12px; font-weight: 500; color: var(--ink); }
+        .mini-score > span { color: var(--muted); font-size: 12px; }
+
+        .job-pagination { margin-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 12px; }
+        .job-pagination button {
+          padding: 8px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+          color: var(--ink); font-size: 13px; cursor: pointer;
+          transition: border-color 0.15s var(--ease), background-color 0.15s var(--ease);
+        }
+        .job-pagination button:hover:not(:disabled) { border-color: var(--line-strong); background: var(--raised); }
+        .job-pagination button:disabled { color: var(--muted); cursor: default; opacity: 0.6; }
 
         /* JOB DETAILS */
         .sm-job-details {
-          min-height: 650px;
-          position: sticky; top: 96px;
-          background: white; border: 1px solid #e4e7ec; border-radius: 14px;
+          min-height: 640px;
+          position: sticky; top: 88px;
+          background: var(--card); border: 1px solid var(--line); border-radius: 16px;
           overflow: hidden;
         }
-        .details-inner { padding: 28px; animation: fadeIn 0.25s ease; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        .details-inner { padding: 32px; animation: fadeIn 0.3s var(--ease); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
         .details-company { margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
-        .details-company span { color: #667085; font-size: 13px; font-weight: 600; }
-        .details-inner > h1 { margin: 0; font-size: 28px; line-height: 1.2; letter-spacing: -0.8px; }
-        .details-meta { margin-top: 15px; display: flex; align-items: center; flex-wrap: wrap; gap: 15px; color: #667085; font-size: 13px; }
-        .details-salary { margin-top: 12px; color: #344054; font-size: 13px; font-weight: 600; }
-        .details-actions { margin-top: 22px; }
+        .details-company span { color: var(--text-2); font-size: 14px; }
+        .details-inner > h1 { margin: 0; font-size: 28px; font-weight: 500; line-height: 32px; }
+        .details-meta { margin-top: 12px; display: flex; align-items: center; flex-wrap: wrap; gap: 16px; color: var(--text-2); font-size: 14px; }
+        .details-salary { margin-top: 8px; color: var(--ink); font-size: 14px; }
+        .details-actions { margin-top: 24px; }
         .apply-button, .already-applied {
-          width: 100%; height: 48px; border: none; border-radius: 10px;
-          font-size: 14px; font-weight: 700; transition: background 0.15s ease, transform 0.1s ease;
+          width: 100%; height: 48px; border: none; border-radius: 8px;
+          font-size: 14px; font-weight: 500;
+          transition: background-color 0.15s var(--ease), transform 0.15s var(--ease);
         }
-        .apply-button { background: #2563eb; color: white; cursor: pointer; }
-        .apply-button:hover { background: #1d4ed8; }
-        .apply-button:active { transform: scale(0.99); }
-        .already-applied { background: #ecfdf3; color: #027a48; }
-        .details-divider { height: 1px; margin: 26px 0; background: #eaecf0; }
+        .apply-button { background: var(--ink); color: #fff; cursor: pointer; }
+        .apply-button:hover { background: #404040; }
+        .apply-button:active { transform: scale(0.98); }
+        .already-applied { background: var(--raised); color: var(--text-2); }
+        .details-divider { height: 1px; margin: 24px 0; background: var(--line); }
 
-        /* AI MATCH */
-        .ai-match-card { padding: 20px; background: #eff6ff; border: 1px solid #dbeafe; border-radius: 12px; }
-        .ai-match-card h3, .ai-result-card h3 { margin: 7px 0; font-size: 17px; }
-        .ai-match-card p { margin: 0 0 16px; color: #667085; font-size: 13px; line-height: 1.6; }
+        /* FIT SCORE */
+        .ai-match-card { padding: 20px; background: var(--raised); border-radius: 12px; }
+        .ai-match-card h3, .ai-result-card h3 { margin: 0 0 4px; font-size: 16px; font-weight: 500; line-height: 24px; }
+        .ai-match-card p { margin: 0 0 16px; color: var(--text-2); font-size: 14px; line-height: 20px; }
+        .ai-match-card p:last-child { margin-bottom: 0; }
         .resume-upload {
           display: inline-flex; align-items: center; gap: 8px; justify-content: center;
-          padding: 10px 16px; background: #2563eb; color: white; border-radius: 8px;
-          font-size: 12px; font-weight: 700; cursor: pointer; transition: background 0.15s ease;
+          height: 40px; padding: 0 16px; background: var(--ink); color: #fff; border-radius: 8px;
+          font-size: 13px; font-weight: 500; cursor: pointer; transition: background-color 0.15s var(--ease);
         }
-        .resume-upload:hover { background: #1d4ed8; }
+        .resume-upload:hover { background: #404040; }
         .resume-upload input { display: none; }
-        .ai-match-card.processing { background: #f8fafc; border-color: #e4e7ec; }
-        .error-card { background: #fff7f7; border-color: #fecaca; }
-        .loading-line { height: 5px; margin: 18px 0 9px; background: #dbeafe; border-radius: 10px; overflow: hidden; }
+        .ai-match-card.processing { background: var(--raised); }
+        .error-card { background: var(--raised); }
+        .loading-line { height: 4px; margin: 16px 0 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
         .loading-line span {
-          display: block; width: 40%; height: 100%; background: #2563eb; border-radius: inherit;
-          animation: loading 1.5s infinite ease-in-out;
+          display: block; width: 40%; height: 100%; background: var(--ink); border-radius: inherit;
+          animation: loading 1.5s infinite var(--ease);
         }
         @keyframes loading { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
-        .ai-match-card small { color: #98a2b3; font-size: 11px; }
+        .ai-match-card small { color: var(--muted); font-size: 12px; }
 
-        .ai-result-card { padding: 20px; background: linear-gradient(135deg, #eff6ff, #f8fbff); border: 1px solid #bfdbfe; border-radius: 12px; }
-        .ai-result-header { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
-        .large-score-ring-wrap { position: relative; width: 84px; height: 84px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .large-score { position: absolute; color: #2563eb; font-size: 21px; font-weight: 800; letter-spacing: -1px; }
-        .large-score span { font-size: 11px; letter-spacing: 0; }
-        .matched-skills { margin-top: 20px; padding-top: 16px; border-top: 1px solid #dbeafe; }
-        .matched-title { display: block; margin-bottom: 9px; color: #475467; font-size: 11px; font-weight: 700; }
-        .skill-list { display: flex; flex-wrap: wrap; gap: 6px; }
-        .skill-list span { padding: 5px 9px; background: white; border: 1px solid #dbeafe; border-radius: 6px; color: #2563eb; font-size: 10px; font-weight: 600; }
+        .ai-result-card { padding: 20px; background: var(--raised); border-radius: 12px; }
+        .ai-result-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        .large-score-ring-wrap { position: relative; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .large-score { position: absolute; color: var(--ink); font-size: 20px; font-weight: 500; }
+        .large-score span { font-size: 12px; color: var(--muted); }
+        .matched-skills { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+        .matched-title { display: block; margin-bottom: 8px; color: var(--muted); font-size: 12px; }
+        .skill-list { display: flex; flex-wrap: wrap; gap: 8px; }
+        .skill-list span { padding: 4px 8px; background: var(--card); border: 1px solid var(--line); border-radius: 6px; color: var(--ink); font-size: 12px; line-height: 16px; }
 
         /* DESCRIPTION */
-        .job-description { margin-top: 30px; }
-        .job-description h2 { margin-bottom: 12px; font-size: 18px; }
-        .description-text { color: #667085; font-size: 13px; line-height: 1.75; white-space: pre-line; }
+        .job-description { margin-top: 32px; }
+        .job-description h2 { margin: 0 0 12px; font-size: 16px; font-weight: 500; }
+        .description-text { color: var(--text-2); font-size: 14px; line-height: 24px; white-space: pre-line; }
 
         /* EMPTY */
         .empty-state, .details-empty {
-          padding: 50px 25px; background: white; border: 1px dashed #d0d5dd; border-radius: 12px; text-align: center;
+          padding: 48px 24px; background: var(--card); border: 1px dashed var(--line-strong); border-radius: 12px; text-align: center;
         }
-        .empty-state h3, .details-empty h3 { margin: 12px 0 5px; }
-        .empty-state p, .details-empty p { color: #98a2b3; font-size: 13px; }
+        .empty-state h3, .details-empty h3 { margin: 12px 0 4px; font-size: 16px; font-weight: 500; }
+        .empty-state p, .details-empty p { margin: 0; color: var(--muted); font-size: 14px; }
         .empty-icon {
-          width: 44px; height: 44px; margin: auto;
+          width: 40px; height: 40px; margin: auto;
           display: flex; align-items: center; justify-content: center;
-          background: #f2f4f7; border-radius: 50%; color: #667085;
+          background: var(--raised); border-radius: 50%; color: var(--muted);
         }
 
         /* APPLICATIONS */
         .applications-page { max-width: 1100px; margin: auto; }
-        .applications-heading { margin-bottom: 28px; display: flex; align-items: flex-end; justify-content: space-between; }
-        .applications-heading h1 { margin: 7px 0; font-family: Georgia, serif; font-size: 42px; letter-spacing: -1.5px; }
-        .applications-heading p { margin: 0; color: #667085; font-size: 14px; }
+        .applications-heading { margin-bottom: 32px; display: flex; align-items: flex-end; justify-content: space-between; }
+        .applications-heading h1 { margin: 0 0 4px; font-size: 32px; font-weight: 500; line-height: 36px; }
+        .applications-heading p { margin: 0; color: var(--text-2); font-size: 14px; }
         .application-count {
-          min-width: 100px; padding: 15px; background: white; border: 1px solid #e4e7ec; border-radius: 10px;
-          color: #2563eb; font-size: 24px; font-weight: 800; text-align: center;
+          min-width: 96px; padding: 12px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+          color: var(--ink); font-size: 24px; line-height: 28px; text-align: center;
         }
-        .application-count span { display: block; margin-top: 2px; color: #98a2b3; font-size: 10px; font-weight: 500; }
+        .application-count span { display: block; margin-top: 4px; color: var(--muted); font-family: Geist, Inter, sans-serif; font-size: 12px; line-height: 16px; }
         .applications-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-        .application-card { background: white; border: 1px solid #e4e7ec; border-radius: 12px; overflow: hidden; transition: box-shadow 0.2s ease; }
-        .application-card:hover { box-shadow: 0 8px 24px rgba(16,24,40,0.06); }
-        .application-card-header { padding: 20px; display: flex; justify-content: space-between; gap: 15px; border-bottom: 1px solid #eaecf0; }
-        .application-company { color: #667085; font-size: 11px; }
-        .application-card h3 { margin: 5px 0 0; font-size: 17px; }
-        .status { height: fit-content; padding: 5px 8px; background: #f2f4f7; border-radius: 6px; color: #667085; font-size: 9px; font-weight: 700; text-transform: uppercase; }
-        .status.completed { background: #ecfdf3; color: #027a48; }
+        .application-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; transition: border-color 0.15s var(--ease); }
+        .application-card:hover { border-color: var(--line-strong); }
+        .application-card-header { padding: 20px; display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); }
+        .application-company { color: var(--text-2); font-size: 13px; }
+        .application-card h3 { margin: 4px 0 0; font-size: 16px; font-weight: 500; line-height: 24px; }
+        .status { height: fit-content; padding: 4px 8px; background: var(--raised); border-radius: 6px; color: var(--text-2); font-size: 12px; line-height: 16px; text-transform: capitalize; }
+        .status.completed { color: var(--positive); }
         .application-card-body { padding: 20px; }
-        .application-info { display: flex; gap: 12px; color: #667085; font-size: 11px; }
-        .application-upload { margin-top: 20px; padding-top: 18px; border-top: 1px solid #eaecf0; }
-        .application-upload p { margin: 0 0 12px; color: #667085; font-size: 12px; line-height: 1.5; }
-        .score-pending { margin-top: 20px; padding: 12px; display: flex; align-items: center; gap: 9px; background: #f8fafc; border-radius: 8px; color: #667085; font-size: 12px; }
-        .small-loader { width: 15px; height: 15px; border: 2px solid #dbeafe; border-top-color: #2563eb; border-radius: 50%; animation: spin 0.8s linear infinite; }
+        .application-info { display: flex; gap: 12px; color: var(--text-2); font-size: 13px; }
+        .application-upload { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+        .application-upload p { margin: 0 0 12px; color: var(--text-2); font-size: 13px; line-height: 20px; }
+        .score-pending { margin-top: 20px; padding: 12px; display: flex; align-items: center; gap: 8px; background: var(--raised); border-radius: 8px; color: var(--text-2); font-size: 13px; }
+        .small-loader { width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--ink); border-radius: 50%; animation: spin 0.8s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
-        .application-score { margin-top: 20px; padding-top: 18px; display: flex; align-items: center; gap: 14px; border-top: 1px solid #eaecf0; }
+        .application-score { margin-top: 20px; padding-top: 16px; display: flex; align-items: center; gap: 16px; border-top: 1px solid var(--line); }
         .app-score-ring-wrap { position: relative; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .app-score-num { position: absolute; font-size: 12px; font-weight: 800; color: #2563eb; }
+        .app-score-num { position: absolute; font-size: 12px; font-weight: 500; color: var(--ink); }
         .app-score-text { flex: 1; }
-        .score-label { display: block; color: #98a2b3; font-size: 10px; }
-        .application-score strong { display: block; margin-top: 3px; color: #2563eb; font-size: 20px; }
+        .score-label { display: block; color: var(--muted); font-size: 12px; line-height: 16px; }
+        .application-score strong { display: block; margin-top: 4px; color: var(--ink); font-size: 20px; font-weight: 500; line-height: 24px; }
         .application-score button {
-          padding: 9px 12px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px;
-          color: #2563eb; font-size: 11px; font-weight: 700; cursor: pointer; transition: background 0.15s ease;
+          padding: 8px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+          color: var(--ink); font-size: 13px; cursor: pointer; transition: border-color 0.15s var(--ease), background-color 0.15s var(--ease);
         }
-        .application-score button:hover { background: #dbeafe; }
-        .application-matched-skills { margin-top: 16px; padding-top: 14px; border-top: 1px solid #eaecf0; }
-        .application-matched-skills > span { display: block; margin-bottom: 8px; color: #667085; font-size: 10px; font-weight: 700; }
-        .application-matched-skills > div { display: flex; flex-wrap: wrap; gap: 5px; }
-        .application-matched-skills small { padding: 4px 8px; background: #eff6ff; border-radius: 6px; color: #2563eb; font-size: 9px; font-weight: 600; }
-        .applications-empty { padding: 70px 25px; background: white; border: 1px dashed #d0d5dd; border-radius: 12px; text-align: center; }
-        .applications-empty h3 { margin: 15px 0 7px; }
-        .applications-empty p { color: #98a2b3; font-size: 13px; }
+        .application-score button:hover { border-color: var(--line-strong); background: var(--raised); }
+        .application-matched-skills { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+        .application-matched-skills > span { display: block; margin-bottom: 8px; color: var(--muted); font-size: 12px; }
+        .application-matched-skills > div { display: flex; flex-wrap: wrap; gap: 8px; }
+        .application-matched-skills small { padding: 4px 8px; background: var(--raised); border-radius: 6px; color: var(--text-2); font-size: 12px; line-height: 16px; }
+        .applications-empty { padding: 64px 24px; background: var(--card); border: 1px dashed var(--line-strong); border-radius: 12px; text-align: center; }
+        .applications-empty h3 { margin: 16px 0 4px; font-size: 16px; font-weight: 500; }
+        .applications-empty p { margin: 0; color: var(--muted); font-size: 14px; }
         .applications-empty button {
-          margin-top: 12px; padding: 11px 20px; background: #2563eb; color: white; border: none;
-          border-radius: 8px; font-weight: 700; cursor: pointer; transition: background 0.15s ease;
+          margin-top: 16px; height: 40px; padding: 0 20px; background: var(--ink); color: #fff; border: none;
+          border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; transition: background-color 0.15s var(--ease);
         }
-        .applications-empty button:hover { background: #1d4ed8; }
+        .applications-empty button:hover { background: #404040; }
 
         /* RESPONSIVE */
         @media (max-width: 1150px) {
-          .sm-job-layout { grid-template-columns: 190px minmax(300px, 1fr); }
+          .sm-job-layout { grid-template-columns: 200px minmax(300px, 1fr); }
           .sm-job-details { grid-column: 1 / -1; position: static; }
         }
         @media (max-width: 850px) {
-          .sm-navbar-inner { padding: 0 18px; }
-          .sm-nav-links { display: none; }
-          .sm-user-info { display: none; }
-          .sm-search-container, .sm-main { padding-left: 18px; padding-right: 18px; }
+          .sm-search-container, .sm-main { padding-left: 16px; padding-right: 16px; }
           .sm-search-box { flex-direction: column; padding: 8px; }
           .sm-search-field { width: 100%; min-height: 48px; }
           .search-divider { display: none; }
@@ -1322,13 +1310,13 @@ const ApplicantDashboard = () => {
           .applications-heading { align-items: flex-start; gap: 20px; }
         }
         @media (max-width: 550px) {
-          .sm-hero-copy h1 { font-size: 40px; }
-          .sm-search-container { padding-top: 35px; }
+          .sm-hero-copy h1 { font-size: 32px; }
+          .sm-search-container { padding-top: 32px; }
           .job-card { padding: 16px; }
           .details-inner { padding: 20px; }
-          .details-inner > h1 { font-size: 23px; }
+          .details-inner > h1 { font-size: 24px; line-height: 28px; }
           .applications-heading { flex-direction: column; }
-          .applications-heading h1 { font-size: 35px; }
+          .applications-heading h1 { font-size: 28px; }
           .application-count { width: 100%; }
         }
       `}</style>

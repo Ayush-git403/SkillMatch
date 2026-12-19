@@ -165,7 +165,15 @@ const Navbar = () => {
                       : "profile-arrow"
                   }
                 >
-                  ↓
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M6 9l6 6 6-6"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
                 </span>
 
               </button>
@@ -219,7 +227,44 @@ const Navbar = () => {
                     }
                   >
                     <span className="dropdown-icon">
-                      □
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                        <rect
+                          x="4"
+                          y="4"
+                          width="7"
+                          height="7"
+                          rx="1.5"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                        />
+                        <rect
+                          x="13"
+                          y="4"
+                          width="7"
+                          height="7"
+                          rx="1.5"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                        />
+                        <rect
+                          x="4"
+                          y="13"
+                          width="7"
+                          height="7"
+                          rx="1.5"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                        />
+                        <rect
+                          x="13"
+                          y="13"
+                          width="7"
+                          height="7"
+                          rx="1.5"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                        />
+                      </svg>
                     </span>
 
                     Dashboard
@@ -231,7 +276,15 @@ const Navbar = () => {
                     onClick={handleLogout}
                   >
                     <span className="dropdown-icon">
-                      ↪
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                        <path
+                          d="M10 5H6a2 2 0 00-2 2v10a2 2 0 002 2h4M15 8l4 4-4 4M19 12H9"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
                     </span>
 
                     Logout
@@ -254,517 +307,209 @@ const Navbar = () => {
 
       <style>{`
 
-        /* ==========================================
-           NAVBAR
-        ========================================== */
-
         .skillmatch-navbar {
+          --ink: #171717;
+          --text-2: #525252;
+          --muted: #737373;
+          --raised: #f4f4f5;
+          --line: rgba(23, 23, 23, 0.1);
+          --ease: cubic-bezier(0.22, 1, 0.36, 1);
           width: 100%;
-          height: 72px;
-
+          height: 64px;
           background: #ffffff;
-
-          border-bottom:
-            1px solid #e6eaf0;
-
+          border-bottom: 1px solid var(--line);
           position: sticky;
           top: 0;
-
           z-index: 1000;
+          font-family: Geist, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         }
-
+        .skillmatch-navbar button { font-family: inherit; }
+        .skillmatch-navbar a:focus-visible,
+        .skillmatch-navbar button:focus-visible {
+          outline: 2px solid var(--ink);
+          outline-offset: 2px;
+        }
 
         .skillmatch-navbar-inner {
           max-width: 1440px;
           height: 100%;
-
           margin: 0 auto;
-
-          padding: 0 40px;
-
+          padding: 0 32px;
           display: flex;
           align-items: center;
         }
 
-
-        /* ==========================================
-           LOGO
-        ========================================== */
-
         .skillmatch-logo {
-          color: #172033;
-
+          color: var(--ink);
           text-decoration: none;
-
-          font-size: 25px;
-          font-weight: 800;
-
-          letter-spacing: -1.2px;
-
-          transition:
-            opacity 0.2s ease;
+          font-size: 18px;
+          font-weight: 600;
+          line-height: 1;
         }
-
-        .skillmatch-logo span {
-          color: #2563eb;
-        }
-
-        .skillmatch-logo:hover {
-          opacity: 0.8;
-        }
-
-
-        /* ==========================================
-           NAV LINKS
-        ========================================== */
+        .skillmatch-logo span { font-weight: 400; }
 
         .skillmatch-nav-links {
           height: 100%;
-
-          margin-left: 65px;
-
+          margin-left: 48px;
           display: flex;
           align-items: center;
-
-          gap: 5px;
+          gap: 4px;
         }
-
-
         .skillmatch-nav-link {
-          height: 100%;
-
-          padding: 0 16px;
-
+          height: 32px;
+          padding: 0 12px;
           display: flex;
           align-items: center;
-
-          position: relative;
-
-          color: #667085;
-
+          color: var(--text-2);
           text-decoration: none;
-
           font-size: 14px;
-          font-weight: 500;
-
-          transition:
-            color 0.2s ease;
+          font-weight: 400;
+          border-radius: 8px;
+          transition: color 0.15s var(--ease), background-color 0.15s var(--ease);
         }
-
-
-        .skillmatch-nav-link:hover {
-          color: #172033;
-        }
-
-
-        /* Blue line on hover */
-
-        .skillmatch-nav-link::after {
-          content: "";
-
-          position: absolute;
-
-          bottom: 0;
-
-          left: 16px;
-          right: 16px;
-
-          height: 3px;
-
-          background: #2563eb;
-
-          border-radius:
-            4px 4px 0 0;
-
-          transform:
-            scaleX(0);
-
-          transition:
-            transform 0.2s ease;
-        }
-
-
-        .skillmatch-nav-link:hover::after {
-          transform:
-            scaleX(1);
-        }
-
-
-        /* ==========================================
-           RIGHT SIDE
-        ========================================== */
+        .skillmatch-nav-link:hover { color: var(--ink); background: var(--raised); }
 
         .skillmatch-navbar-right {
           margin-left: auto;
-
           display: flex;
           align-items: center;
         }
-
-
         .navbar-login {
-          margin-right: 20px;
-
-          color: #344054;
-
+          margin-right: 16px;
+          color: var(--text-2);
           text-decoration: none;
-
           font-size: 14px;
-          font-weight: 600;
+          transition: color 0.15s var(--ease);
         }
-
-
-        .navbar-login:hover {
-          color: #2563eb;
-        }
-
-
+        .navbar-login:hover { color: var(--ink); }
         .navbar-get-started {
-          padding: 10px 17px;
-
-          background: #2563eb;
-          color: white;
-
-          border-radius: 7px;
-
-          text-decoration: none;
-
-          font-size: 13px;
-          font-weight: 700;
-        }
-
-
-        .navbar-get-started:hover {
-          background: #1d4ed8;
-        }
-
-
-        /* ==========================================
-           PROFILE
-        ========================================== */
-
-        .profile-wrapper {
-          position: relative;
-        }
-
-
-        .profile-button {
-          height: 54px;
-
-          padding: 4px 5px 4px 13px;
-
+          height: 36px;
+          padding: 0 16px;
           display: flex;
           align-items: center;
-
-          gap: 11px;
-
-          background: transparent;
-
-          border: 1px solid transparent;
-
-          border-radius: 10px;
-
-          cursor: pointer;
-
-          transition:
-            background 0.2s ease,
-            border-color 0.2s ease;
+          background: var(--ink);
+          color: #ffffff;
+          border-radius: 8px;
+          text-decoration: none;
+          font-size: 14px;
+          font-weight: 500;
+          transition: background-color 0.15s var(--ease);
         }
+        .navbar-get-started:hover { background: #404040; }
 
-
+        .profile-wrapper { position: relative; }
+        .profile-button {
+          height: 48px;
+          padding: 4px 8px 4px 12px;
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          background: transparent;
+          border: 1px solid transparent;
+          border-radius: 12px;
+          cursor: pointer;
+          transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease);
+        }
         .profile-button:hover,
         .profile-button.open {
-          background: #f8fafc;
-
-          border-color: #e5e7eb;
+          background: var(--raised);
+          border-color: var(--line);
         }
-
-
         .profile-text {
           display: flex;
           flex-direction: column;
-
           align-items: flex-end;
-
-          line-height: 1.2;
+          line-height: 16px;
         }
-
-
-        .profile-name {
-          color: #172033;
-
-          font-size: 13px;
-          font-weight: 600;
-        }
-
-
-        .profile-role {
-          margin-top: 3px;
-
-          color: #98a2b3;
-
-          font-size: 11px;
-        }
-
-
-        /* ==========================================
-           AVATAR
-        ========================================== */
+        .profile-name { color: var(--ink); font-size: 14px; font-weight: 500; line-height: 20px; }
+        .profile-role { color: var(--muted); font-size: 12px; }
 
         .profile-avatar {
-          width: 40px;
-          height: 40px;
-
+          width: 32px;
+          height: 32px;
           display: flex;
           align-items: center;
           justify-content: center;
-
-          background: #eff6ff;
-
-          border: 1px solid #bfdbfe;
-
+          background: var(--raised);
+          border: 1px solid var(--line);
           border-radius: 50%;
-
-          color: #2563eb;
-
+          color: var(--ink);
           font-size: 14px;
-          font-weight: 800;
+          font-weight: 500;
         }
-
-
-        /* ==========================================
-           ARROW
-        ========================================== */
-
         .profile-arrow {
-          margin-left: 2px;
-
-          color: #98a2b3;
-
-          font-size: 12px;
-
-          transition:
-            transform 0.2s ease;
+          display: flex;
+          color: var(--muted);
+          transition: transform 0.15s var(--ease);
         }
-
-
-        .profile-arrow.rotate {
-          transform:
-            rotate(180deg);
-        }
-
-
-        /* ==========================================
-           DROPDOWN
-        ========================================== */
+        .profile-arrow.rotate { transform: rotate(180deg); }
 
         .profile-dropdown {
           position: absolute;
-
           top: calc(100% + 8px);
           right: 0;
-
-          width: 220px;
-
+          width: 224px;
           padding: 8px;
-
           background: #ffffff;
-
-          border: 1px solid #e4e7ec;
-
+          border: 1px solid var(--line);
           border-radius: 12px;
-
-          box-shadow:
-            0 12px 35px
-            rgba(16, 24, 40, 0.12);
-
-          animation:
-            dropdownIn
-            0.15s
-            ease-out;
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+          animation: dropdownIn 0.18s var(--ease);
         }
-
-
         @keyframes dropdownIn {
-
-          from {
-            opacity: 0;
-            transform:
-              translateY(-5px);
-          }
-
-          to {
-            opacity: 1;
-            transform:
-              translateY(0);
-          }
-
+          from { opacity: 0; transform: translateY(-6px); }
+          to { opacity: 1; transform: translateY(0); }
         }
 
-
-        /* ==========================================
-           DROPDOWN USER
-        ========================================== */
-
-        .dropdown-user {
-          padding: 10px;
-
-          display: flex;
-          align-items: center;
-
-          gap: 10px;
-        }
-
-
+        .dropdown-user { padding: 8px; display: flex; align-items: center; gap: 12px; }
         .dropdown-avatar {
-          width: 38px;
-          height: 38px;
-
+          width: 32px;
+          height: 32px;
           display: flex;
           align-items: center;
           justify-content: center;
-
-          background: #eff6ff;
-
-          border: 1px solid #dbeafe;
-
+          background: var(--raised);
+          border: 1px solid var(--line);
           border-radius: 50%;
-
-          color: #2563eb;
-
-          font-size: 13px;
-          font-weight: 800;
+          color: var(--ink);
+          font-size: 14px;
+          font-weight: 500;
         }
+        .dropdown-user div:last-child { display: flex; flex-direction: column; }
+        .dropdown-user strong { color: var(--ink); font-size: 14px; font-weight: 500; line-height: 20px; }
+        .dropdown-user span { color: var(--muted); font-size: 12px; line-height: 16px; }
 
-
-        .dropdown-user div:last-child {
-          display: flex;
-          flex-direction: column;
-        }
-
-
-        .dropdown-user strong {
-          color: #172033;
-
-          font-size: 13px;
-        }
-
-
-        .dropdown-user span {
-          margin-top: 3px;
-
-          color: #98a2b3;
-
-          font-size: 11px;
-        }
-
-
-        /* ==========================================
-           DIVIDER
-        ========================================== */
-
-        .dropdown-divider {
-          height: 1px;
-
-          margin:
-            5px 0;
-
-          background: #eaecf0;
-        }
-
-
-        /* ==========================================
-           DROPDOWN ITEMS
-        ========================================== */
+        .dropdown-divider { height: 1px; margin: 4px 0; background: var(--line); }
 
         .dropdown-item {
           width: 100%;
-
-          padding: 10px 11px;
-
+          height: 36px;
+          padding: 0 8px;
           display: flex;
           align-items: center;
-
-          gap: 10px;
-
+          gap: 8px;
           background: transparent;
-
           border: none;
-
-          border-radius: 7px;
-
-          color: #344054;
-
+          border-radius: 8px;
+          color: var(--text-2);
           text-decoration: none;
-
-          font-size: 13px;
-
+          font-size: 14px;
           text-align: left;
-
           cursor: pointer;
+          transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
         }
-
-
-        .dropdown-item:hover {
-          background: #f8fafc;
-
-          color: #2563eb;
-        }
-
-
-        .dropdown-icon {
-          width: 20px;
-
-          color: #667085;
-
-          font-size: 15px;
-        }
-
-
-        .dropdown-item:hover .dropdown-icon {
-          color: #2563eb;
-        }
-
-
-        .logout-item {
-          color: #dc2626;
-        }
-
-
-        .logout-item:hover {
-          background: #fef2f2;
-
-          color: #dc2626;
-        }
-
-
-        /* ==========================================
-           MOBILE
-        ========================================== */
+        .dropdown-item:hover { background: var(--raised); color: var(--ink); }
+        .dropdown-icon { width: 16px; height: 16px; display: flex; color: var(--muted); }
+        .dropdown-item:hover .dropdown-icon { color: var(--ink); }
+        .logout-item:hover { color: #dc2626; }
+        .logout-item:hover .dropdown-icon { color: #dc2626; }
 
         @media (max-width: 700px) {
-
-          .skillmatch-navbar-inner {
-            padding: 0 18px;
-          }
-
-
-          .skillmatch-nav-links {
-            display: none;
-          }
-
-
-          .profile-text {
-            display: none;
-          }
-
-
-          .profile-button {
-            padding-left: 5px;
-          }
-
+          .skillmatch-navbar-inner { padding: 0 16px; }
+          .skillmatch-nav-links { display: none; }
+          .profile-text { display: none; }
+          .profile-button { padding-left: 8px; }
         }
-
       `}</style>
     </nav>
   );
