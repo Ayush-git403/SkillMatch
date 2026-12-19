@@ -5,7 +5,6 @@ const roleMiddleware = require('../middleware/roleMiddleware');
 const {
   createJob,
   getAllJobs,
-  suggestJobs,
   getJobById,
   getMyJobs,
   updateJob,
@@ -14,7 +13,6 @@ const {
 
 // Public
 router.get('/', getAllJobs);
-router.get('/suggest', suggestJobs);
 router.get('/:id', getJobById);
 
 // Employer only

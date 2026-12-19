@@ -287,57 +287,6 @@ const getAllJobs = async (req, res) => {
 };
 
 
-const suggestJobs = async (req, res) => {
-  try {
-    const q = String(req.query.q || '').trim().slice(0, 50);
-
-    if (!q) return res.json({ suggestions: [] });
-
-    const safe = q.replace(/[\\%_]/g, '\\$&');
-
-    const rows = await sequelize.query(
-      `
-      SELECT text, type
-      FROM (
-        SELECT DISTINCT title AS text, 'title' AS type
-        FROM "JobListings"
-        WHERE status = 'open'
-
-        UNION
-
-        SELECT DISTINCT skill AS text, 'skill' AS type
-        FROM "JobListings" j
-        CROSS JOIN LATERAL json_array_elements_text(
-          CASE
-            WHEN json_typeof(CAST(j.skills AS json)) = 'array'
-            THEN CAST(j.skills AS json)
-            ELSE CAST('[]' AS json)
-          END
-        ) AS skill
-        WHERE j.status = 'open'
-      ) AS suggestions
-      WHERE text ILIKE :contains
-      ORDER BY
-        CASE WHEN text ILIKE :prefix THEN 0 ELSE 1 END,
-        CASE WHEN type = 'title' THEN 0 ELSE 1 END,
-        text
-      LIMIT 8
-      `,
-      {
-        replacements: { contains: `%${safe}%`, prefix: `${safe}%` },
-        type: QueryTypes.SELECT
-      }
-    );
-
-    res.json({ suggestions: rows });
-
-  } catch (err) {
-    console.error('SUGGEST JOBS ERROR:', err);
-    res.status(500).json({ message: 'Server error' });
-  }
-};
-
-
 // GET SINGLE JOB
 const getJobById = async (req, res) => {
   try {
@@ -489,7 +438,6 @@ const deleteJob = async (req, res) => {
 module.exports = {
   createJob,
   getAllJobs,
-  suggestJobs,
   getJobById,
   getMyJobs,
   updateJob,
