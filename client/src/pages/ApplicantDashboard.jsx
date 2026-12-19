@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import api from "../api/axios";
+import SearchSuggestions from "../components/SearchSuggestions";
 
 // ============================================================
 // SMALL ICON COMPONENTS (replace text-glyph placeholders)
@@ -401,16 +402,12 @@ const ApplicantDashboard = () => {
                 <span className="search-icon">
                   <IconSearch />
                 </span>
-                <input
-                  type="text"
-                  placeholder="Job title, skills or company"
+                <SearchSuggestions
                   value={searchInput}
-                  onChange={(e) => setSearchInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      setPage(1);
-                      setSearch(searchInput.trim());
-                    }
+                  onChange={setSearchInput}
+                  onSearch={(text) => {
+                    setPage(1);
+                    setSearch(text);
                   }}
                 />
               </div>
@@ -1047,6 +1044,21 @@ const ApplicantDashboard = () => {
         }
         .sm-search-field input::placeholder { color: #98a2b3; }
         .search-icon, .location-icon { color: #2563eb; display: flex; }
+        .sm-search-box, .sm-search-field:first-child { position: relative; }
+        .sm-search-box { z-index: 20; }
+        .sm-suggestions {
+          position: absolute; top: calc(100% + 14px); left: 0; right: 0;
+          margin: 0; padding: 6px; list-style: none;
+          background: white; border: 1px solid #d9e0e8; border-radius: 12px;
+          box-shadow: 0 16px 40px rgba(16,24,40,0.12);
+        }
+        .sm-suggestions li {
+          display: flex; justify-content: space-between; gap: 12px;
+          padding: 10px 14px; border-radius: 8px;
+          font-size: 14px; color: #172033; cursor: pointer;
+        }
+        .sm-suggestions li.active { background: #eff6ff; }
+        .sm-suggestions small { color: #98a2b3; }
         .search-divider { width: 1px; height: 34px; background: #e4e7ec; }
         .sm-search-button {
           height: 52px; padding: 0 28px;
