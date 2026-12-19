@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useState, useRef, useEffect } from "react";
 import "../theme.css";
@@ -6,6 +6,11 @@ import "../theme.css";
 const Navbar = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const onApplicant = location.pathname === "/applicant";
+  const onApplications =
+    onApplicant &&
+    new URLSearchParams(location.search).get("tab") === "applications";
 
   const [profileOpen, setProfileOpen] = useState(false);
   const [theme, setTheme] = useState(
@@ -92,14 +97,22 @@ const Navbar = () => {
             <>
               <Link
                 to="/applicant"
-                className="skillmatch-nav-link"
+                className={
+                  onApplicant && !onApplications
+                    ? "skillmatch-nav-link active"
+                    : "skillmatch-nav-link"
+                }
               >
                 Find jobs
               </Link>
 
               <Link
-                to="/applicant"
-                className="skillmatch-nav-link"
+                to="/applicant?tab=applications"
+                className={
+                  onApplications
+                    ? "skillmatch-nav-link active"
+                    : "skillmatch-nav-link"
+                }
               >
                 My applications
               </Link>
@@ -429,7 +442,8 @@ const Navbar = () => {
           border-radius: 8px;
           transition: color 0.15s var(--ease), background-color 0.15s var(--ease);
         }
-        .skillmatch-nav-link:hover { color: var(--ink); background: var(--raised); }
+        .skillmatch-nav-link:hover,
+        .skillmatch-nav-link.active { color: var(--ink); background: var(--raised); }
 
         .skillmatch-navbar-right {
           margin-left: auto;

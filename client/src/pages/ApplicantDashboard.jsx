@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import api from "../api/axios";
 import "../theme.css";
 
@@ -138,7 +139,11 @@ const ApplicantDashboard = () => {
   const [jobs, setJobs] = useState([]);
   const [myApplications, setMyApplications] = useState([]);
 
-  const [activeTab, setActiveTab] = useState("jobs");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab =
+    searchParams.get("tab") === "applications" ? "applications" : "jobs";
+  const setActiveTab = (tab) =>
+    setSearchParams(tab === "applications" ? { tab } : {});
   const [selectedJob, setSelectedJob] = useState(null);
 
   const [searchInput, setSearchInput] = useState("");
