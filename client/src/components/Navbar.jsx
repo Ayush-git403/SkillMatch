@@ -67,7 +67,20 @@ const Navbar = () => {
           to="/"
           className="skillmatch-logo"
         >
-          <span>Skill</span>Match
+          <svg
+            className="logo-mark"
+            width="32"
+            height="32"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 1C12.9 7.2 16.8 11.1 23 12C16.8 12.9 12.9 16.8 12 23C11.1 16.8 7.2 12.9 1 12C7.2 11.1 11.1 7.2 12 1Z"
+              fill="currentColor"
+            />
+          </svg>
+          <span className="logo-skill">Skill</span>
+          <span className="logo-match">Match</span>
         </Link>
 
 
@@ -386,17 +399,20 @@ const Navbar = () => {
         }
 
         .skillmatch-logo {
-          color: var(--brand);
+          display: flex;
+          align-items: center;
+          color: var(--ink);
           text-decoration: none;
-          font-size: 20px;
-          font-weight: 600;
+          font-size: 26px;
+          font-weight: 700;
           line-height: 1;
         }
-        .skillmatch-logo span { font-weight: 400; }
+        .logo-mark { margin-right: 8px; flex-shrink: 0; color: var(--brand); }
+        .logo-match { color: var(--brand); }
 
         .skillmatch-nav-links {
           height: 100%;
-          margin-left: 48px;
+          margin-left: 40px;
           display: flex;
           align-items: center;
           gap: 4px;
