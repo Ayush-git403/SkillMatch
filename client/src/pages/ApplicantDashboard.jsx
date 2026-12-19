@@ -347,27 +347,21 @@ const ApplicantDashboard = () => {
       return;
     }
 
+    if (file.size > 5 * 1024 * 1024) {
+      setMessage("Resume must be under 5 MB");
+      return;
+    }
+
     try {
       setUploadingId(applicationId);
       setMessage("");
 
-      const uploadResponse = await api.post(
-        `/applications/${applicationId}/resume-upload-url`,
-      );
-      const { uploadUrl, s3Key } = uploadResponse.data;
+      const formData = new FormData();
+      formData.append("resume", file);
 
-      await fetch(uploadUrl, {
-        method: "PUT",
-        body: file,
-        headers: { "Content-Type": "application/pdf" },
-      });
+      await api.post(`/applications/${applicationId}/resume`, formData);
 
-      await api.post(`/applications/${applicationId}/resume-confirm`, {
-        s3Key,
-        originalFileName: file.name,
-      });
-
-      setMessage("Resume uploaded. Your AI fit analysis is being generated.");
+      setMessage("Resume uploaded. Your fit score is being generated");
       await fetchApplications();
     } catch (error) {
       console.error("Resume upload error:", error);
@@ -739,12 +733,11 @@ const ApplicantDashboard = () => {
                             <input
                               type="file"
                               accept=".pdf"
-                              onChange={(e) =>
-                                handleResumeUpload(
-                                  application.id,
-                                  e.target.files[0],
-                                )
-                              }
+                              onChange={(e) => {
+                                const file = e.target.files[0];
+                                e.target.value = "";
+                                handleResumeUpload(application.id, file);
+                              }}
                             />
                             <IconUpload />
                             <span>
@@ -913,12 +906,11 @@ const ApplicantDashboard = () => {
                               <input
                                 type="file"
                                 accept=".pdf"
-                                onChange={(e) =>
-                                  handleResumeUpload(
-                                    application.id,
-                                    e.target.files[0],
-                                  )
-                                }
+                                onChange={(e) => {
+                                  const file = e.target.files[0];
+                                  e.target.value = "";
+                                  handleResumeUpload(application.id, file);
+                                }}
                               />
                               <IconUpload />
                               <span>
