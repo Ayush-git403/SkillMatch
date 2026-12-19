@@ -583,6 +583,17 @@ const Navbar = () => {
         .logout-item:hover { color: var(--negative); }
         .logout-item:hover .dropdown-icon { color: var(--negative); }
 
+        @media (max-width: 480px) {
+          .skillmatch-navbar-inner { padding: 0 12px; }
+          .skillmatch-logo { font-size: 20px; }
+          .logo-mark { width: 24px; height: 24px; margin-right: 6px; }
+          .navbar-login { margin-right: 8px; }
+          .navbar-get-started { padding: 0 12px; }
+        }
+        @media (max-width: 420px) {
+          .navbar-login { display: none; }
+        }
+
         @media (max-width: 700px) {
           .skillmatch-navbar-inner { padding: 0 16px; }
           .skillmatch-nav-links { display: none; }

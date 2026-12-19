@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 import API from '../api/axios';
@@ -13,13 +13,22 @@ import '../ui.css';
 // needs a redeploy.
 const GOOGLE_CLIENT_ID = process.env.REACT_APP_GOOGLE_CLIENT_ID;
 
+const googleWidth = () => Math.max(200, Math.min(328, window.innerWidth - 74));
+
 const Login = () => {
+  const [buttonWidth, setButtonWidth] = useState(googleWidth);
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const theme = useTheme();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const onResize = () => setButtonWidth(googleWidth());
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -119,7 +128,7 @@ const Login = () => {
                 text="continue_with"
                 theme={theme === 'dark' ? 'filled_black' : 'outline'}
                 size="large"
-                width="400"
+                width={String(buttonWidth)}
               />
             </div>
           </GoogleOAuthProvider>
