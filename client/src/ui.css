@@ -1,3 +1,16 @@
+.auth-page,
+.auth-page *,
+.auth-page *::before,
+.auth-page *::after,
+.page-center,
+.page-center *,
+.btn,
+.field input,
+.field select,
+.field textarea {
+  box-sizing: border-box;
+}
+
 .btn {
   height: 40px;
   padding: 0 20px;
@@ -123,7 +136,7 @@
 .auth-divider { margin: 20px 0; display: flex; align-items: center; gap: 16px; color: var(--text-2); font-size: 12px; letter-spacing: 0.04em; }
 .auth-divider::before,
 .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-.auth-google { display: flex; justify-content: center; max-width: 100%; overflow: hidden; color-scheme: light; }
+.auth-google { min-height: 44px; display: flex; align-items: center; justify-content: center; max-width: 100%; color-scheme: light; }
 .auth-google * { color-scheme: light; }
 .auth-foot { margin: 24px 0 0; color: var(--text-2); font-size: 13px; text-align: center; }
 .auth-foot a { color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }

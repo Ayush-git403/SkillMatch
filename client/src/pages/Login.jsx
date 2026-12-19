@@ -13,7 +13,7 @@ import '../ui.css';
 // needs a redeploy.
 const GOOGLE_CLIENT_ID = process.env.REACT_APP_GOOGLE_CLIENT_ID;
 
-const googleWidth = () => Math.max(200, Math.min(328, window.innerWidth - 74));
+const googleWidth = () => Math.max(200, Math.min(326, window.innerWidth - 74));
 
 const Login = () => {
   const [buttonWidth, setButtonWidth] = useState(googleWidth);
