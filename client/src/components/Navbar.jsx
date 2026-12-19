@@ -221,12 +221,6 @@ const Navbar = () => {
                     {user.name}
                   </span>
 
-                  <span className="profile-role">
-                    {user.role === "applicant"
-                      ? "Job seeker"
-                      : "Employer"}
-                  </span>
-
                 </div>
 
 
@@ -282,12 +276,7 @@ const Navbar = () => {
                         {user.name}
                       </strong>
 
-                      <span>
-                        {user.role ===
-                        "applicant"
-                          ? "Job seeker"
-                          : "Employer"}
-                      </span>
+                      {user.email && <span>{user.email}</span>}
 
                     </div>
 
@@ -513,7 +502,6 @@ const Navbar = () => {
           line-height: 16px;
         }
         .profile-name { color: var(--ink); font-size: 14px; font-weight: 500; line-height: 20px; }
-        .profile-role { color: var(--muted); font-size: 12px; }
 
         .profile-avatar {
           width: 32px;
