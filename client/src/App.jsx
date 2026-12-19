@@ -7,6 +7,8 @@ import EmployerDashboard from './pages/EmployerDashboard';
 import ApplicantDashboard from './pages/ApplicantDashboard';
 import ProtectedRoute from './components/ProtectedRoute';
 import ChooseRole from './pages/ChooseRole';
+import Home from './pages/Home';
+import Unauthorized from './pages/Unauthorized';
 
 function App() {
   return (
@@ -14,10 +16,10 @@ function App() {
       <Router>
         <Navbar />
         <Routes>
-          <Route path="/" element={<h1 style={{ padding: '20px' }}>Welcome to JobTracker</h1>} />
+          <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          <Route path="/unauthorized" element={<h1 style={{ padding: '20px' }}>Unauthorized Access</h1>} />
+          <Route path="/unauthorized" element={<Unauthorized />} />
           <Route path="/choose-role" element={<ChooseRole />} />
           <Route path="/employer" element={
             <ProtectedRoute allowedRoles={['employer']}>

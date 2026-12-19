@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import API from '../api/axios';
 import { useAuth } from '../context/AuthContext';
+import '../theme.css';
+import '../ui.css';
 
 const EmployerDashboard = () => {
   const { user } = useAuth();
@@ -78,7 +80,7 @@ const EmployerDashboard = () => {
 
       await API.post('/jobs', jobData);
 
-      setMessage('Job posted successfully.');
+      setMessage('Job posted');
 
       setForm({
         title: '',
@@ -94,7 +96,7 @@ const EmployerDashboard = () => {
       console.error('Error posting job:', err);
 
       setMessage(
-        err.response?.data?.message || 'Error posting job'
+        err.response?.data?.message || 'Could not post the job'
       );
     } finally {
       setLoading(false);
@@ -154,255 +156,174 @@ const EmployerDashboard = () => {
     }
   };
 
+  const selectedJobTitle = jobs.find((job) => job.id === selectedJob)?.title;
+
   return (
-    <div style={styles.page}>
+    <div className="employer-page">
+      <div className="employer-inner">
+        <header className="employer-header">
+          <h1>Welcome, {user?.name || 'Employer'}</h1>
+          <p>Post roles and review the people who apply</p>
+        </header>
 
-      {/* HEADER */}
-      <div style={styles.header}>
-        <div>
-          <p style={styles.eyebrow}>EMPLOYER</p>
-
-          <h1 style={styles.heading}>
-            Welcome, {user?.name || 'Employer'}
-          </h1>
-
-          <p style={styles.subtitle}>
-            Manage your job postings and review applications.
-          </p>
-        </div>
-      </div>
-
-      {/* ---------------- POST JOB ---------------- */}
-      <section style={styles.card}>
-        <div style={styles.sectionHeader}>
-          <div>
-            <h2 style={styles.sectionTitle}>
-              Post a New Job
-            </h2>
-
-            <p style={styles.sectionSubtitle}>
-              Add the details candidates will see in your job listing.
-            </p>
-          </div>
-        </div>
-
-        {message && (
-          <div style={styles.message}>
-            {message}
-          </div>
-        )}
-
-        <form onSubmit={handlePostJob}>
-
-          {/* TITLE */}
-          <div style={styles.formGroup}>
-            <label style={styles.label}>
-              Job Title
-            </label>
-
-            <input
-              type="text"
-              name="title"
-              placeholder="e.g. Full Stack Developer"
-              value={form.title}
-              onChange={handleChange}
-              required
-              style={styles.input}
-            />
+        <section className="panel">
+          <div className="panel-head">
+            <h2>Post a job</h2>
+            <p>Add the details candidates will see in the listing</p>
           </div>
 
-          {/* DESCRIPTION */}
-          <div style={styles.formGroup}>
-            <label style={styles.label}>
-              Job Description
-            </label>
-
-            <textarea
-              name="description"
-              placeholder="Describe the role, responsibilities and requirements..."
-              value={form.description}
-              onChange={handleChange}
-              required
-              rows={5}
-              style={{
-                ...styles.input,
-                resize: 'vertical',
-              }}
-            />
-          </div>
-
-          {/* LOCATION + JOB TYPE */}
-          <div style={styles.gridTwo}>
-
-            <div style={styles.formGroup}>
-              <label style={styles.label}>
-                Location
-              </label>
-
-              <input
-                type="text"
-                name="location"
-                placeholder="e.g. Gurgaon, India"
-                value={form.location}
-                onChange={handleChange}
-                style={styles.input}
-              />
-            </div>
-
-            <div style={styles.formGroup}>
-              <label style={styles.label}>
-                Job Type
-              </label>
-
-              <select
-                name="job_type"
-                value={form.job_type}
-                onChange={handleChange}
-                style={styles.input}
+          {message && (
+            <div className="notice" role="status">
+              <span>{message}</span>
+              <button
+                type="button"
+                aria-label="Dismiss"
+                onClick={() => setMessage('')}
               >
-                <option value="Full-time">
-                  Full-time
-                </option>
-
-                <option value="Part-time">
-                  Part-time
-                </option>
-
-                <option value="Internship">
-                  Internship
-                </option>
-
-                <option value="Contract">
-                  Contract
-                </option>
-
-                <option value="Remote">
-                  Remote
-                </option>
-              </select>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M6 6l12 12M18 6L6 18"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </button>
             </div>
+          )}
 
-          </div>
-
-          {/* SALARY + SKILLS */}
-          <div style={styles.gridTwo}>
-
-            <div style={styles.formGroup}>
-              <label style={styles.label}>
-                Salary
-              </label>
-
+          <form onSubmit={handlePostJob}>
+            <div className="field">
+              <label htmlFor="title">Job title</label>
               <input
-                type="number"
-                name="salary"
-                placeholder="e.g. 800000"
-                value={form.salary}
-                onChange={handleChange}
-                min="0"
-                style={styles.input}
-              />
-
-              <small style={styles.helper}>
-                Enter annual salary amount.
-              </small>
-            </div>
-
-            <div style={styles.formGroup}>
-              <label style={styles.label}>
-                Skills
-              </label>
-
-              <input
+                id="title"
                 type="text"
-                name="skills"
-                placeholder="React, Node.js, PostgreSQL"
-                value={form.skills}
+                name="title"
+                placeholder="Full Stack Developer"
+                value={form.title}
                 onChange={handleChange}
-                style={styles.input}
+                required
               />
-
-              <small style={styles.helper}>
-                Separate skills using commas.
-              </small>
             </div>
 
-          </div>
+            <div className="field">
+              <label htmlFor="description">Job description</label>
+              <textarea
+                id="description"
+                name="description"
+                placeholder="Describe the role, responsibilities and requirements"
+                value={form.description}
+                onChange={handleChange}
+                required
+                rows={5}
+              />
+            </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            style={{
-              ...styles.primaryButton,
-              opacity: loading ? 0.7 : 1,
-            }}
-          >
-            {loading ? 'Posting...' : 'Post Job'}
-          </button>
+            <div className="form-grid">
+              <div className="field">
+                <label htmlFor="location">Location</label>
+                <input
+                  id="location"
+                  type="text"
+                  name="location"
+                  placeholder="Gurgaon (Hybrid)"
+                  value={form.location}
+                  onChange={handleChange}
+                />
+                <small>
+                  Add Remote, Hybrid or On-site so candidates can filter by it
+                </small>
+              </div>
 
-        </form>
-      </section>
+              <div className="field">
+                <label htmlFor="job_type">Job type</label>
+                <select
+                  id="job_type"
+                  name="job_type"
+                  value={form.job_type}
+                  onChange={handleChange}
+                >
+                  <option value="Full-time">Full-time</option>
+                  <option value="Part-time">Part-time</option>
+                  <option value="Internship">Internship</option>
+                  <option value="Contract">Contract</option>
+                  <option value="Remote">Remote</option>
+                </select>
+              </div>
+            </div>
 
-      {/* ---------------- MY JOBS ---------------- */}
-      <section style={styles.section}>
+            <div className="form-grid">
+              <div className="field">
+                <label htmlFor="salary">Salary</label>
+                <input
+                  id="salary"
+                  type="number"
+                  name="salary"
+                  placeholder="800000"
+                  value={form.salary}
+                  onChange={handleChange}
+                  min="0"
+                />
+                <small>Annual salary in rupees</small>
+              </div>
 
-        <div style={styles.sectionHeader}>
-          <div>
-            <h2 style={styles.sectionTitle}>
-              My Posted Jobs
-            </h2>
+              <div className="field">
+                <label htmlFor="skills">Skills</label>
+                <input
+                  id="skills"
+                  type="text"
+                  name="skills"
+                  placeholder="React, Node.js, PostgreSQL"
+                  value={form.skills}
+                  onChange={handleChange}
+                />
+                <small>Separate skills with commas</small>
+              </div>
+            </div>
 
-            <p style={styles.sectionSubtitle}>
+            <button type="submit" disabled={loading} className="btn btn-primary">
+              {loading ? 'Posting' : 'Post job'}
+            </button>
+          </form>
+        </section>
+
+        <section className="jobs-section">
+          <div className="panel-head">
+            <h2>Your jobs</h2>
+            <p>
               {jobs.length} {jobs.length === 1 ? 'job' : 'jobs'} posted
             </p>
           </div>
-        </div>
 
-        {jobs.length === 0 ? (
-          <div style={styles.emptyState}>
-            <p>No jobs posted yet.</p>
-          </div>
-        ) : (
-          <div style={styles.jobsGrid}>
-
-            {jobs.map((job) => (
-              <div
-                key={job.id}
-                style={styles.jobCard}
-              >
-
-                <div style={styles.jobTop}>
-
-                  <div>
-                    <h3 style={styles.jobTitle}>
-                      {job.title}
-                    </h3>
-
-                    <p style={styles.jobMeta}>
-                      {job.location || 'Location not specified'}
-                      {' · '}
-                      {job.job_type || 'Job type not specified'}
-                    </p>
+          {jobs.length === 0 ? (
+            <div className="empty">No jobs posted yet</div>
+          ) : (
+            <div className="jobs-grid">
+              {jobs.map((job) => (
+                <article
+                  key={job.id}
+                  className={
+                    job.id === selectedJob ? 'job-item selected' : 'job-item'
+                  }
+                >
+                  <div className="job-item-top">
+                    <div>
+                      <h3>{job.title}</h3>
+                      <p className="job-item-meta">
+                        {job.location || 'No location'}
+                        {' · '}
+                        {job.job_type || 'No job type'}
+                      </p>
+                    </div>
+                    <span className="chip">{job.status || 'open'}</span>
                   </div>
 
-                  <span style={styles.status}>
-                    {job.status || 'active'}
-                  </span>
+                  <p className="job-item-description">{job.description}</p>
 
-                </div>
-
-                <p style={styles.jobDescription}>
-                  {job.description}
-                </p>
-
-                {/* SKILLS */}
-                {Array.isArray(job.skills) &&
-                  job.skills.length > 0 && (
-                    <div style={styles.skills}>
+                  {Array.isArray(job.skills) && job.skills.length > 0 && (
+                    <div className="skill-chips">
                       {job.skills.map((skill, index) => (
-                        <span
-                          key={index}
-                          style={styles.skill}
-                        >
+                        <span key={index}>
                           {typeof skill === 'string'
                             ? skill
                             : skill?.name || skill?.skill || ''}
@@ -411,409 +332,210 @@ const EmployerDashboard = () => {
                     </div>
                   )}
 
-                {/* SALARY */}
-                {job.salary && (
-                  <p style={styles.salary}>
-                    Salary: ₹{Number(job.salary).toLocaleString('en-IN')}
-                  </p>
-                )}
-
-                <div style={styles.actions}>
-
-                  <button
-                    onClick={() =>
-                      handleViewApplications(job.id)
-                    }
-                    style={styles.secondaryButton}
-                  >
-                    View Applications
-                  </button>
-
-                  <button
-                    onClick={() =>
-                      handleDeleteJob(job.id)
-                    }
-                    style={styles.deleteButton}
-                  >
-                    Delete
-                  </button>
-
-                </div>
-
-              </div>
-            ))}
-
-          </div>
-        )}
-      </section>
-
-      {/* ---------------- APPLICATIONS ---------------- */}
-      {selectedJob && (
-        <section style={styles.card}>
-
-          <div style={styles.sectionHeader}>
-            <div>
-              <h2 style={styles.sectionTitle}>
-                Applications
-              </h2>
-
-              <p style={styles.sectionSubtitle}>
-                Applications for Job #{selectedJob}
-              </p>
-            </div>
-          </div>
-
-          {applications.length === 0 ? (
-            <div style={styles.emptyState}>
-              <p>No applications yet.</p>
-            </div>
-          ) : (
-            <div>
-
-              {applications.map((app) => (
-                <div
-                  key={app.id}
-                  style={styles.applicationCard}
-                >
-
-                  <div>
-                    <h3 style={styles.applicantName}>
-                      {app.applicant?.name || 'Applicant'}
-                    </h3>
-
-                    <p style={styles.email}>
-                      {app.applicant?.email || 'No email available'}
+                  {job.salary && (
+                    <p className="job-item-salary">
+                      ₹{Number(job.salary).toLocaleString('en-IN')}
                     </p>
+                  )}
+
+                  <div className="job-item-actions">
+                    <button
+                      className="btn btn-secondary"
+                      onClick={() => handleViewApplications(job.id)}
+                    >
+                      View applications
+                    </button>
+                    <button
+                      className="btn btn-danger"
+                      onClick={() => handleDeleteJob(job.id)}
+                    >
+                      Delete
+                    </button>
                   </div>
-
-                  <div style={styles.applicationRight}>
-
-                    <span style={styles.applicationStatus}>
-                      {app.status || 'pending'}
-                    </span>
-
-                    <div style={styles.applicationActions}>
-
-                      <button
-                        onClick={() =>
-                          handleStatusUpdate(
-                            app.id,
-                            'shortlisted'
-                          )
-                        }
-                        style={styles.secondaryButton}
-                      >
-                        Shortlist
-                      </button>
-
-                      <button
-                        onClick={() =>
-                          handleStatusUpdate(
-                            app.id,
-                            'rejected'
-                          )
-                        }
-                        style={styles.deleteButton}
-                      >
-                        Reject
-                      </button>
-
-                    </div>
-
-                  </div>
-
-                </div>
+                </article>
               ))}
-
             </div>
           )}
-
         </section>
-      )}
 
+        {selectedJob && (
+          <section className="panel">
+            <div className="panel-head">
+              <h2>Applications</h2>
+              <p>{selectedJobTitle || `Job #${selectedJob}`}</p>
+            </div>
+
+            {applications.length === 0 ? (
+              <div className="empty">No applications yet</div>
+            ) : (
+              <div className="application-list">
+                {applications.map((app) => (
+                  <div key={app.id} className="application-row">
+                    <div>
+                      <h3>{app.applicant?.name || 'Applicant'}</h3>
+                      <p>{app.applicant?.email || 'No email available'}</p>
+                    </div>
+
+                    <div className="application-side">
+                      <span
+                        className={`application-status ${app.status || 'pending'}`}
+                      >
+                        {app.status || 'pending'}
+                      </span>
+                      <div className="application-actions">
+                        <button
+                          className="btn btn-secondary"
+                          onClick={() =>
+                            handleStatusUpdate(app.id, 'shortlisted')
+                          }
+                        >
+                          Shortlist
+                        </button>
+                        <button
+                          className="btn btn-danger"
+                          onClick={() => handleStatusUpdate(app.id, 'rejected')}
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+      </div>
+
+      <style>{`
+        .employer-page {
+          min-height: calc(100vh - 64px);
+          padding: 48px 32px 96px;
+          background: var(--bg);
+          color: var(--ink);
+          font-size: 14px;
+          line-height: 20px;
+        }
+        .employer-inner { max-width: 1120px; margin: 0 auto; }
+        .employer-header { margin-bottom: 32px; }
+        .employer-header h1 { margin: 0 0 4px; font-size: 32px; font-weight: 500; line-height: 36px; }
+        .employer-header p { margin: 0; color: var(--text-2); font-size: 14px; }
+
+        .panel {
+          margin-bottom: 32px;
+          padding: 32px;
+          background: var(--card);
+          border: 1px solid var(--line);
+          border-radius: 16px;
+        }
+        .panel-head { margin-bottom: 24px; }
+        .panel-head h2 { margin: 0 0 4px; font-size: 20px; font-weight: 500; line-height: 28px; }
+        .panel-head p { margin: 0; color: var(--text-2); font-size: 14px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+        .notice {
+          margin-bottom: 20px;
+          padding: 12px 16px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          background: var(--raised);
+          border: 1px solid var(--line);
+          border-radius: 8px;
+          color: var(--text-2);
+          font-size: 13px;
+        }
+        .notice button {
+          padding: 4px;
+          display: flex;
+          background: transparent;
+          border: none;
+          border-radius: 4px;
+          color: var(--muted);
+          cursor: pointer;
+          transition: color 0.15s var(--ease);
+        }
+        .notice button:hover { color: var(--ink); }
+
+        .jobs-section { margin-bottom: 32px; }
+        .jobs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+        .job-item {
+          padding: 20px;
+          display: flex;
+          flex-direction: column;
+          background: var(--card);
+          border: 1px solid var(--line);
+          border-radius: 12px;
+          transition: border-color 0.15s var(--ease);
+        }
+        .job-item:hover { border-color: var(--line-strong); }
+        .job-item.selected { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+        .job-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+        .job-item h3 { margin: 0; font-size: 16px; font-weight: 500; line-height: 24px; }
+        .job-item-meta { margin: 4px 0 0; color: var(--text-2); font-size: 13px; }
+        .chip {
+          padding: 4px 8px;
+          background: var(--raised);
+          border-radius: 6px;
+          color: var(--text-2);
+          font-size: 12px;
+          line-height: 16px;
+          text-transform: capitalize;
+        }
+        .job-item-description {
+          margin: 16px 0;
+          color: var(--text-2);
+          font-size: 14px;
+          line-height: 22px;
+          display: -webkit-box;
+          -webkit-line-clamp: 3;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+        }
+        .skill-chips { margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+        .skill-chips span { padding: 4px 8px; background: var(--raised); border-radius: 6px; color: var(--text-2); font-size: 12px; line-height: 16px; }
+        .job-item-salary { margin: 0 0 12px; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 13px; }
+        .job-item-actions { margin-top: auto; padding-top: 16px; display: flex; gap: 8px; border-top: 1px solid var(--line); }
+
+        .application-list { margin-top: -8px; }
+        .application-row {
+          padding: 16px 0;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 24px;
+          border-bottom: 1px solid var(--line);
+        }
+        .application-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .application-row h3 { margin: 0; font-size: 14px; font-weight: 500; }
+        .application-row p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+        .application-side { display: flex; align-items: center; gap: 16px; }
+        .application-status { color: var(--text-2); font-size: 12px; text-transform: capitalize; }
+        .application-status.shortlisted { color: var(--positive); }
+        .application-status.rejected { color: var(--negative); }
+        .application-actions { display: flex; gap: 8px; }
+
+        .empty {
+          padding: 48px 24px;
+          background: var(--card);
+          border: 1px dashed var(--line-strong);
+          border-radius: 12px;
+          color: var(--muted);
+          text-align: center;
+        }
+        .panel .empty { background: transparent; }
+
+        @media (max-width: 700px) {
+          .employer-page { padding: 32px 16px 64px; }
+          .panel { padding: 20px; }
+          .form-grid { grid-template-columns: 1fr; gap: 0; }
+          .jobs-grid { grid-template-columns: 1fr; }
+          .application-row { flex-direction: column; align-items: flex-start; gap: 12px; }
+          .application-side { flex-wrap: wrap; }
+        }
+      `}</style>
     </div>
   );
-};
-
-/* =========================================
-   STYLES
-========================================= */
-
-const styles = {
-  page: {
-    minHeight: '100vh',
-    background: '#f6f8fb',
-    padding: '40px 24px 80px',
-    color: '#172033',
-  },
-
-  header: {
-    maxWidth: '1100px',
-    margin: '0 auto 32px',
-  },
-
-  eyebrow: {
-    fontSize: '12px',
-    fontWeight: '700',
-    letterSpacing: '1.5px',
-    color: '#2563eb',
-    margin: '0 0 8px',
-  },
-
-  heading: {
-    margin: 0,
-    fontSize: '32px',
-    fontWeight: '600',
-    letterSpacing: '-0.6px',
-  },
-
-  subtitle: {
-    margin: '8px 0 0',
-    color: '#687386',
-    fontSize: '15px',
-  },
-
-  card: {
-    maxWidth: '1100px',
-    margin: '0 auto 32px',
-    background: '#ffffff',
-    border: '1px solid #e2e7ef',
-    borderRadius: '14px',
-    padding: '28px',
-    boxShadow: '0 4px 18px rgba(20,40,80,0.04)',
-  },
-
-  section: {
-    maxWidth: '1100px',
-    margin: '0 auto 32px',
-  },
-
-  sectionHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: '22px',
-  },
-
-  sectionTitle: {
-    margin: 0,
-    fontSize: '21px',
-    fontWeight: '600',
-    color: '#172033',
-  },
-
-  sectionSubtitle: {
-    margin: '5px 0 0',
-    color: '#7a8495',
-    fontSize: '14px',
-  },
-
-  formGroup: {
-    marginBottom: '18px',
-  },
-
-  label: {
-    display: 'block',
-    marginBottom: '7px',
-    fontSize: '13px',
-    fontWeight: '600',
-    color: '#303b4f',
-  },
-
-  input: {
-    width: '100%',
-    padding: '12px 13px',
-    boxSizing: 'border-box',
-    border: '1px solid #dce2ea',
-    borderRadius: '8px',
-    outline: 'none',
-    background: '#ffffff',
-    color: '#172033',
-    fontSize: '14px',
-    fontFamily: 'inherit',
-  },
-
-  helper: {
-    display: 'block',
-    marginTop: '5px',
-    color: '#8a94a5',
-    fontSize: '12px',
-  },
-
-  gridTwo: {
-    display: 'grid',
-    gridTemplateColumns: '1fr 1fr',
-    gap: '18px',
-  },
-
-  primaryButton: {
-    padding: '11px 20px',
-    background: '#2563eb',
-    color: '#ffffff',
-    border: 'none',
-    borderRadius: '8px',
-    cursor: 'pointer',
-    fontSize: '14px',
-    fontWeight: '600',
-  },
-
-  secondaryButton: {
-    padding: '9px 14px',
-    background: '#2563eb',
-    color: '#ffffff',
-    border: 'none',
-    borderRadius: '7px',
-    cursor: 'pointer',
-    fontSize: '13px',
-    fontWeight: '500',
-  },
-
-  deleteButton: {
-    padding: '9px 14px',
-    background: '#ffffff',
-    color: '#dc2626',
-    border: '1px solid #fecaca',
-    borderRadius: '7px',
-    cursor: 'pointer',
-    fontSize: '13px',
-    fontWeight: '500',
-  },
-
-  message: {
-    background: '#eff6ff',
-    border: '1px solid #dbeafe',
-    color: '#1d4ed8',
-    padding: '11px 13px',
-    borderRadius: '7px',
-    marginBottom: '18px',
-    fontSize: '14px',
-  },
-
-  jobsGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-    gap: '18px',
-  },
-
-  jobCard: {
-    background: '#ffffff',
-    border: '1px solid #e2e7ef',
-    borderRadius: '12px',
-    padding: '20px',
-    boxShadow: '0 3px 14px rgba(20,40,80,0.03)',
-  },
-
-  jobTop: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    gap: '15px',
-    alignItems: 'flex-start',
-  },
-
-  jobTitle: {
-    margin: 0,
-    fontSize: '18px',
-    fontWeight: '600',
-    color: '#172033',
-  },
-
-  jobMeta: {
-    margin: '6px 0 0',
-    color: '#737e90',
-    fontSize: '13px',
-  },
-
-  status: {
-    padding: '5px 9px',
-    background: '#eff6ff',
-    color: '#2563eb',
-    borderRadius: '20px',
-    fontSize: '11px',
-    fontWeight: '600',
-    textTransform: 'capitalize',
-  },
-
-  jobDescription: {
-    margin: '16px 0',
-    color: '#596477',
-    fontSize: '14px',
-    lineHeight: '1.6',
-  },
-
-  skills: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: '7px',
-    marginBottom: '12px',
-  },
-
-  skill: {
-    background: '#f1f5f9',
-    color: '#475569',
-    padding: '5px 9px',
-    borderRadius: '6px',
-    fontSize: '12px',
-  },
-
-  salary: {
-    margin: '10px 0',
-    color: '#344054',
-    fontSize: '13px',
-    fontWeight: '500',
-  },
-
-  actions: {
-    display: 'flex',
-    gap: '9px',
-    marginTop: '18px',
-  },
-
-  emptyState: {
-    background: '#ffffff',
-    border: '1px solid #e2e7ef',
-    borderRadius: '12px',
-    padding: '30px',
-    textAlign: 'center',
-    color: '#7a8495',
-  },
-
-  applicationCard: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: '20px',
-    padding: '18px 0',
-    borderBottom: '1px solid #edf0f4',
-  },
-
-  applicantName: {
-    margin: 0,
-    fontSize: '15px',
-    fontWeight: '600',
-  },
-
-  email: {
-    margin: '5px 0 0',
-    color: '#7a8495',
-    fontSize: '13px',
-  },
-
-  applicationRight: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '15px',
-  },
-
-  applicationStatus: {
-    fontSize: '12px',
-    color: '#596477',
-    textTransform: 'capitalize',
-  },
-
-  applicationActions: {
-    display: 'flex',
-    gap: '8px',
-  },
 };
 
 export default EmployerDashboard;

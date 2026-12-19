@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import API from '../api/axios';
 import { useAuth } from '../context/AuthContext';
+import '../theme.css';
+import '../ui.css';
 
 const options = [
   { role: 'applicant', title: "I'm looking for a job", subtitle: 'Browse roles and see how well your resume fits each one.' },
-  { role: 'employer', title: "I'm hiring", subtitle: 'Post jobs and review applicants ranked by AI fit score.' }
+  { role: 'employer', title: "I'm hiring", subtitle: 'Post jobs and review the people who apply.' }
 ];
 
 const ChooseRole = () => {
@@ -39,26 +41,32 @@ const ChooseRole = () => {
   };
 
   return (
-    <div style={{ maxWidth: '440px', margin: '60px auto', padding: '30px', border: '1px solid #ddd', borderRadius: '8px' }}>
-      <h2 style={{ marginBottom: '8px', textAlign: 'center' }}>One last step</h2>
-      <p style={{ marginBottom: '22px', textAlign: 'center', color: '#666', fontSize: '14px' }}>
-        How will you use SkillMatch? This can't be changed later.
-      </p>
+    <main className="auth-page">
+      <div className="auth-card">
+        <h1>One last step</h1>
+        <p className="auth-sub">
+          How will you use SkillMatch? This can't be changed later.
+        </p>
 
-      {error && <p style={{ color: 'red', marginBottom: '15px' }}>{error}</p>}
+        {error && (
+          <div className="auth-error" role="alert">
+            {error}
+          </div>
+        )}
 
-      {options.map((option) => (
-        <button
-          key={option.role}
-          onClick={() => choose(option.role)}
-          disabled={saving}
-          style={{ display: 'block', width: '100%', marginBottom: '12px', padding: '16px', textAlign: 'left', background: '#fff', border: '1px solid #ddd', borderRadius: '8px', cursor: saving ? 'not-allowed' : 'pointer' }}
-        >
-          <div style={{ fontSize: '16px', fontWeight: 600, marginBottom: '4px' }}>{option.title}</div>
-          <div style={{ fontSize: '13px', color: '#666' }}>{option.subtitle}</div>
-        </button>
-      ))}
-    </div>
+        {options.map((option) => (
+          <button
+            key={option.role}
+            className="role-option"
+            onClick={() => choose(option.role)}
+            disabled={saving}
+          >
+            <strong>{option.title}</strong>
+            <span>{option.subtitle}</span>
+          </button>
+        ))}
+      </div>
+    </main>
   );
 };
 

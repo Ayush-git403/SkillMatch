@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import API from '../api/axios';
 import { useAuth } from '../context/AuthContext';
+import '../theme.css';
+import '../ui.css';
 
 const Register = () => {
   const [form, setForm] = useState({ name: '', email: '', password: '', role_name: 'applicant' });
@@ -32,76 +34,91 @@ const Register = () => {
   };
 
   return (
-    <div style={{ maxWidth: '400px', margin: '60px auto', padding: '30px', border: '1px solid #ddd', borderRadius: '8px' }}>
-      <h2 style={{ marginBottom: '20px', textAlign: 'center' }}>Register</h2>
+    <main className="auth-page">
+      <div className="auth-card">
+        <h1>Create your account</h1>
+        <p className="auth-sub">Find roles or hire candidates</p>
 
-      {error && <p style={{ color: 'red', marginBottom: '15px' }}>{error}</p>}
+        {error && (
+          <div className="auth-error" role="alert">
+            {error}
+          </div>
+        )}
 
-      <form onSubmit={handleSubmit}>
-        <div style={{ marginBottom: '15px' }}>
-          <label>Name</label>
-          <input
-            type="text"
-            name="name"
-            value={form.name}
-            onChange={handleChange}
-            required
-            style={{ width: '100%', padding: '8px', marginTop: '5px', boxSizing: 'border-box', border: '1px solid #ddd', borderRadius: '4px' }}
-          />
-        </div>
+        <form onSubmit={handleSubmit}>
+          <div className="field">
+            <label htmlFor="name">Name</label>
+            <input
+              id="name"
+              type="text"
+              name="name"
+              value={form.name}
+              onChange={handleChange}
+              required
+              autoComplete="name"
+            />
+          </div>
 
-        <div style={{ marginBottom: '15px' }}>
-          <label>Email</label>
-          <input
-            type="email"
-            name="email"
-            value={form.email}
-            onChange={handleChange}
-            required
-            autoComplete="off"
-            style={{ width: '100%', padding: '8px', marginTop: '5px', boxSizing: 'border-box', border: '1px solid #ddd', borderRadius: '4px' }}
-          />
-        </div>
+          <div className="field">
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              type="email"
+              name="email"
+              value={form.email}
+              onChange={handleChange}
+              required
+              autoComplete="email"
+            />
+          </div>
 
-        <div style={{ marginBottom: '15px' }}>
-          <label>Password</label>
-          <input
-            type="password"
-            name="password"
-            value={form.password}
-            onChange={handleChange}
-            required
-             autoComplete="new-password"
-            style={{ width: '100%', padding: '8px', marginTop: '5px', boxSizing: 'border-box', border: '1px solid #ddd', borderRadius: '4px' }}
-          />
-        </div>
+          <div className="field">
+            <label htmlFor="password">Password</label>
+            <input
+              id="password"
+              type="password"
+              name="password"
+              value={form.password}
+              onChange={handleChange}
+              required
+              autoComplete="new-password"
+            />
+          </div>
 
-        <div style={{ marginBottom: '15px' }}>
-          <label>Register as</label>
-          <select
-            name="role_name"
-            value={form.role_name}
-            onChange={handleChange}
-            style={{ width: '100%', padding: '8px', marginTop: '5px', boxSizing: 'border-box', border: '1px solid #ddd', borderRadius: '4px' }}
+          <div className="field">
+            <label id="role-label">I am</label>
+            <div className="role-toggle" role="group" aria-labelledby="role-label">
+              {[
+                ['applicant', 'Looking for a job'],
+                ['employer', 'Hiring'],
+              ].map(([value, text]) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={form.role_name === value ? 'selected' : ''}
+                  aria-pressed={form.role_name === value}
+                  onClick={() => setForm({ ...form, role_name: value })}
+                >
+                  {text}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="btn btn-primary btn-block"
           >
-            <option value="applicant">Applicant</option>
-            <option value="employer">Employer</option>
-          </select>
-        </div>
+            {loading ? 'Creating account' : 'Create account'}
+          </button>
+        </form>
 
-        <button
-          type="submit"
-          disabled={loading}
-          style={{ width: '100%', padding: '10px', background: '#333', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '16px' }}
-        >
-          {loading ? 'Registering...' : 'Register'}
-        </button>
-      </form>
-
-      <p style={{ textAlign: 'center', marginTop: '15px' }}>
-        Already have an account? <Link to="/login">Login</Link>
-      </p>
-    </div>
+        <p className="auth-foot">
+          Already have an account? <Link to="/login">Log in</Link>
+        </p>
+      </div>
+    </main>
   );
 };
 

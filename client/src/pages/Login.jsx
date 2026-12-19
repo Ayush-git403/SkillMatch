@@ -3,6 +3,9 @@ import { useNavigate, Link } from 'react-router-dom';
 import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 import API from '../api/axios';
 import { useAuth } from '../context/AuthContext';
+import useTheme from '../useTheme';
+import '../theme.css';
+import '../ui.css';
 
 // Public value, not a secret. Read at build time, so changing it in Vercel
 // needs a redeploy.
@@ -13,6 +16,7 @@ const Login = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
+  const theme = useTheme();
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -58,69 +62,73 @@ const Login = () => {
   };
 
   return (
-    <div style={{ maxWidth: '400px', margin: '60px auto', padding: '30px', border: '1px solid #ddd', borderRadius: '8px' }}>
-      <h2 style={{ marginBottom: '20px', textAlign: 'center' }}>Login</h2>
+    <main className="auth-page">
+      <div className="auth-card">
+        <h1>Log in</h1>
+        <p className="auth-sub">Enter your details to continue</p>
 
-      {error && <p style={{ color: 'red', marginBottom: '15px' }}>{error}</p>}
-
-      <form onSubmit={handleSubmit}>
-        <div style={{ marginBottom: '15px' }}>
-          <label>Email</label>
-          <input
-            type="email"
-            name="email"
-            value={form.email}
-            onChange={handleChange}
-            required
-            autoComplete="off"
-            style={{ width: '100%', padding: '8px', marginTop: '5px', boxSizing: 'border-box', border: '1px solid #ddd', borderRadius: '4px' }}
-          />
-        </div>
-
-        <div style={{ marginBottom: '15px' }}>
-          <label>Password</label>
-          <input
-            type="password"
-            name="password"
-            value={form.password}
-            onChange={handleChange}
-            required
-            autoComplete="current-password"
-            style={{ width: '100%', padding: '8px', marginTop: '5px', boxSizing: 'border-box', border: '1px solid #ddd', borderRadius: '4px' }}
-          />
-        </div>
-
-        <button
-          type="submit"
-          disabled={loading}
-          style={{ width: '100%', padding: '10px', background: '#333', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '16px' }}
-        >
-          {loading ? 'Logging in...' : 'Login'}
-        </button>
-      </form>
-
-      {GOOGLE_CLIENT_ID && (
-        <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', margin: '20px 0 15px', color: '#888', fontSize: '13px' }}>
-            <div style={{ flex: 1, height: '1px', background: '#ddd' }} />
-            or
-            <div style={{ flex: 1, height: '1px', background: '#ddd' }} />
+        {error && (
+          <div className="auth-error" role="alert">
+            {error}
           </div>
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
-            <GoogleLogin
-              onSuccess={handleGoogleSuccess}
-              onError={() => setError('Google sign-in failed')}
-              text="continue_with"
-              width="340"
+        )}
+
+        <form onSubmit={handleSubmit}>
+          <div className="field">
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              type="email"
+              name="email"
+              value={form.email}
+              onChange={handleChange}
+              required
+              autoComplete="email"
             />
           </div>
-        </GoogleOAuthProvider>
-      )}
 
-      <p style={{ textAlign: 'center', marginTop: '15px' }}>
-        Don't have an account? <Link to="/register">Register</Link>
-      </p>
-    </div>
+          <div className="field">
+            <label htmlFor="password">Password</label>
+            <input
+              id="password"
+              type="password"
+              name="password"
+              value={form.password}
+              onChange={handleChange}
+              required
+              autoComplete="current-password"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="btn btn-primary btn-block"
+          >
+            {loading ? 'Logging in' : 'Log in'}
+          </button>
+        </form>
+
+        {GOOGLE_CLIENT_ID && (
+          <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+            <div className="auth-divider">or</div>
+            <div className="auth-google">
+              <GoogleLogin
+                onSuccess={handleGoogleSuccess}
+                onError={() => setError('Google sign-in failed')}
+                text="continue_with"
+                theme={theme === 'dark' ? 'filled_black' : 'outline'}
+                width="320"
+              />
+            </div>
+          </GoogleOAuthProvider>
+        )}
+
+        <p className="auth-foot">
+          Don't have an account? <Link to="/register">Register</Link>
+        </p>
+      </div>
+    </main>
   );
 };
 
