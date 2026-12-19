@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import api from "../api/axios";
+import "../theme.css";
 
 // ============================================================
 // SMALL ICON COMPONENTS (replace text-glyph placeholders)
@@ -90,8 +91,8 @@ const ScoreRing = ({
   value,
   size = 40,
   stroke = 4,
-  trackColor = "rgba(23, 23, 23, 0.1)",
-  fillColor = "#171717",
+  trackColor = "var(--line)",
+  fillColor = "var(--ink)",
 }) => {
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -110,21 +111,23 @@ const ScoreRing = ({
         cy={size / 2}
         r={radius}
         fill="none"
-        stroke={trackColor}
         strokeWidth={stroke}
+        style={{ stroke: trackColor }}
       />
       <circle
         cx={size / 2}
         cy={size / 2}
         r={radius}
         fill="none"
-        stroke={fillColor}
         strokeWidth={stroke}
         strokeLinecap="round"
         strokeDasharray={circumference}
         strokeDashoffset={offset}
         transform={`rotate(-90 ${size / 2} ${size / 2})`}
-        style={{ transition: "stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1)" }}
+        style={{
+          stroke: fillColor,
+          transition: "stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1)",
+        }}
       />
     </svg>
   );
@@ -982,20 +985,6 @@ const ApplicantDashboard = () => {
       <style>{`
         * { box-sizing: border-box; }
 
-        .skillmatch-page, .skillmatch-navbar {
-          --bg: #fafafa;
-          --card: #ffffff;
-          --raised: #f4f4f5;
-          --line: rgba(23, 23, 23, 0.1);
-          --line-strong: rgba(23, 23, 23, 0.24);
-          --ink: #171717;
-          --text-2: #525252;
-          --muted: #737373;
-          --positive: #15803d;
-          --ease: cubic-bezier(0.22, 1, 0.36, 1);
-          --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        }
-
         .skillmatch-page {
           min-height: 100vh;
           background: var(--bg);
@@ -1055,12 +1044,12 @@ const ApplicantDashboard = () => {
         .sm-search-button {
           height: 48px; padding: 0 24px;
           border: none; border-radius: 8px;
-          background: var(--ink); color: #fff;
+          background: var(--ink); color: var(--on-ink);
           font-size: 14px; font-weight: 500;
           cursor: pointer;
           transition: background-color 0.15s var(--ease), transform 0.15s var(--ease);
         }
-        .sm-search-button:hover { background: #404040; }
+        .sm-search-button:hover { background: var(--ink-hover); }
         .sm-search-button:active { transform: scale(0.98); }
 
         /* MESSAGE */
@@ -1188,8 +1177,8 @@ const ApplicantDashboard = () => {
           font-size: 14px; font-weight: 500;
           transition: background-color 0.15s var(--ease), transform 0.15s var(--ease);
         }
-        .apply-button { background: var(--ink); color: #fff; cursor: pointer; }
-        .apply-button:hover { background: #404040; }
+        .apply-button { background: var(--ink); color: var(--on-ink); cursor: pointer; }
+        .apply-button:hover { background: var(--ink-hover); }
         .apply-button:active { transform: scale(0.98); }
         .already-applied { background: var(--raised); color: var(--text-2); }
         .details-divider { height: 1px; margin: 24px 0; background: var(--line); }
@@ -1201,10 +1190,10 @@ const ApplicantDashboard = () => {
         .ai-match-card p:last-child { margin-bottom: 0; }
         .resume-upload {
           display: inline-flex; align-items: center; gap: 8px; justify-content: center;
-          height: 40px; padding: 0 16px; background: var(--ink); color: #fff; border-radius: 8px;
+          height: 40px; padding: 0 16px; background: var(--ink); color: var(--on-ink); border-radius: 8px;
           font-size: 13px; font-weight: 500; cursor: pointer; transition: background-color 0.15s var(--ease);
         }
-        .resume-upload:hover { background: #404040; }
+        .resume-upload:hover { background: var(--ink-hover); }
         .resume-upload input { display: none; }
         .ai-match-card.processing { background: var(--raised); }
         .error-card { background: var(--raised); }
@@ -1287,10 +1276,10 @@ const ApplicantDashboard = () => {
         .applications-empty h3 { margin: 16px 0 4px; font-size: 16px; font-weight: 500; }
         .applications-empty p { margin: 0; color: var(--muted); font-size: 14px; }
         .applications-empty button {
-          margin-top: 16px; height: 40px; padding: 0 20px; background: var(--ink); color: #fff; border: none;
+          margin-top: 16px; height: 40px; padding: 0 20px; background: var(--ink); color: var(--on-ink); border: none;
           border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; transition: background-color 0.15s var(--ease);
         }
-        .applications-empty button:hover { background: #404040; }
+        .applications-empty button:hover { background: var(--ink-hover); }
 
         /* RESPONSIVE */
         @media (max-width: 1150px) {

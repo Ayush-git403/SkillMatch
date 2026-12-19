@@ -1,0 +1,38 @@
+:root {
+  --bg: #fafafa;
+  --card: #ffffff;
+  --raised: #f4f4f5;
+  --line: rgba(23, 23, 23, 0.1);
+  --line-strong: rgba(23, 23, 23, 0.24);
+  --ink: #171717;
+  --on-ink: #ffffff;
+  --ink-hover: #404040;
+  --text-2: #525252;
+  --muted: #737373;
+  --positive: #15803d;
+  --negative: #dc2626;
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.06);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0c0c0d;
+  --card: #141415;
+  --raised: #1f1f21;
+  --line: rgba(237, 237, 237, 0.1);
+  --line-strong: rgba(237, 237, 237, 0.28);
+  --ink: #ededed;
+  --on-ink: #141415;
+  --ink-hover: #cfcfd1;
+  --text-2: #a1a1a6;
+  --muted: #85858b;
+  --positive: #4cc38a;
+  --negative: #e5484d;
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme="dark"] body {
+  background: #0c0c0d;
+}

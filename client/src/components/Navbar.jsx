@@ -1,12 +1,25 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useState, useRef, useEffect } from "react";
+import "../theme.css";
 
 const Navbar = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
   const [profileOpen, setProfileOpen] = useState(false);
+  const [theme, setTheme] = useState(
+    () => document.documentElement.getAttribute("data-theme") || "light",
+  );
+
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try {
+      localStorage.setItem("theme", next);
+    } catch {}
+    setTheme(next);
+  };
   const profileRef = useRef(null);
 
   const handleLogout = () => {
@@ -95,6 +108,45 @@ const Navbar = () => {
         {/* RIGHT SIDE */}
 
         <div className="skillmatch-navbar-right">
+
+          <button
+            className="theme-toggle"
+            onClick={toggleTheme}
+            aria-label={
+              theme === "dark"
+                ? "Switch to light mode"
+                : "Switch to dark mode"
+            }
+            title={theme === "dark" ? "Light mode" : "Dark mode"}
+          >
+            {theme === "dark" ? (
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="4"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                />
+                <path
+                  d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+            ) : (
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            )}
+          </button>
 
           {!user ? (
             <>
@@ -308,15 +360,9 @@ const Navbar = () => {
       <style>{`
 
         .skillmatch-navbar {
-          --ink: #171717;
-          --text-2: #525252;
-          --muted: #737373;
-          --raised: #f4f4f5;
-          --line: rgba(23, 23, 23, 0.1);
-          --ease: cubic-bezier(0.22, 1, 0.36, 1);
           width: 100%;
           height: 64px;
-          background: #ffffff;
+          background: var(--card);
           border-bottom: 1px solid var(--line);
           position: sticky;
           top: 0;
@@ -374,6 +420,21 @@ const Navbar = () => {
           display: flex;
           align-items: center;
         }
+        .theme-toggle {
+          width: 32px;
+          height: 32px;
+          margin-right: 8px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: transparent;
+          border: none;
+          border-radius: 8px;
+          color: var(--text-2);
+          cursor: pointer;
+          transition: color 0.15s var(--ease), background-color 0.15s var(--ease);
+        }
+        .theme-toggle:hover { color: var(--ink); background: var(--raised); }
         .navbar-login {
           margin-right: 16px;
           color: var(--text-2);
@@ -388,14 +449,14 @@ const Navbar = () => {
           display: flex;
           align-items: center;
           background: var(--ink);
-          color: #ffffff;
+          color: var(--on-ink);
           border-radius: 8px;
           text-decoration: none;
           font-size: 14px;
           font-weight: 500;
           transition: background-color 0.15s var(--ease);
         }
-        .navbar-get-started:hover { background: #404040; }
+        .navbar-get-started:hover { background: var(--ink-hover); }
 
         .profile-wrapper { position: relative; }
         .profile-button {
@@ -450,10 +511,10 @@ const Navbar = () => {
           right: 0;
           width: 224px;
           padding: 8px;
-          background: #ffffff;
+          background: var(--card);
           border: 1px solid var(--line);
           border-radius: 12px;
-          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+          box-shadow: var(--shadow-pop);
           animation: dropdownIn 0.18s var(--ease);
         }
         @keyframes dropdownIn {
@@ -501,8 +562,8 @@ const Navbar = () => {
         .dropdown-item:hover { background: var(--raised); color: var(--ink); }
         .dropdown-icon { width: 16px; height: 16px; display: flex; color: var(--muted); }
         .dropdown-item:hover .dropdown-icon { color: var(--ink); }
-        .logout-item:hover { color: #dc2626; }
-        .logout-item:hover .dropdown-icon { color: #dc2626; }
+        .logout-item:hover { color: var(--negative); }
+        .logout-item:hover .dropdown-icon { color: var(--negative); }
 
         @media (max-width: 700px) {
           .skillmatch-navbar-inner { padding: 0 16px; }
