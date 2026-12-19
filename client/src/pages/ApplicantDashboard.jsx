@@ -217,7 +217,7 @@ const ApplicantDashboard = () => {
       setPage(1);
       setSelectedJob(null);
       setSearch(term);
-    }, 400);
+    }, 200);
 
     return () => clearTimeout(timer);
   }, [searchInput, search]);
