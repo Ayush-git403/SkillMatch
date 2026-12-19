@@ -94,46 +94,86 @@ const createJob = async (req, res) => {
 // GET /jobs?q=software
 // GET /jobs?q=backend%20developer&page=1&limit=10
 //
+const JOB_TYPES = ['full-time', 'part-time', 'internship'];
+
+const WORK_MODE_PATTERNS = {
+  remote: 'remote',
+  hybrid: 'hybrid',
+  'on-site': 'on[- ]?site'
+};
+
+const SEARCH_MIN_SIMILARITY = Number(process.env.SEARCH_MIN_SIMILARITY) || 0.45;
+const SEARCH_GAP = Number(process.env.SEARCH_GAP) || 0.06;
+
+const escapeLike = (text) => text.replace(/[\\%_]/g, '\\$&');
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const parseFilters = (query) => {
+  const jobType = String(query.job_type || '').trim().toLowerCase();
+  const workMode = String(query.work_mode || '').trim().toLowerCase();
+  const location = String(query.location || '').trim().slice(0, 60);
+
+  return {
+    jobType: JOB_TYPES.includes(jobType) ? jobType : null,
+    workPattern: WORK_MODE_PATTERNS[workMode] || null,
+    location: location || null
+  };
+};
+
 const getAllJobs = async (req, res) => {
   try {
-    const page = Math.max(
-      parseInt(req.query.page, 10) || 1,
-      1
-    );
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
 
     const limit = Math.min(
-      Math.max(
-        parseInt(req.query.limit, 10) || DEFAULT_LIMIT,
-        1
-      ),
+      Math.max(parseInt(req.query.limit, 10) || DEFAULT_LIMIT, 1),
       MAX_LIMIT
     );
 
-    const q = (req.query.q || '').trim();
-
-    // --------------------------------------------------
-    // NO SEARCH QUERY
-    // --------------------------------------------------
+    const q = (req.query.q || '').trim().slice(0, 100);
+    const sortRecent = req.query.sort === 'recent';
+    const filters = parseFilters(req.query);
+    const offset = (page - 1) * limit;
 
     if (!q) {
-      const { count, rows } = await JobListing.findAndCountAll({
-        where: {
-          status: 'open'
-        },
+      const where = { status: 'open' };
 
+      if (filters.jobType) {
+        where.job_type = { [Op.iLike]: filters.jobType };
+      }
+
+      const locationConditions = [];
+
+      if (filters.workPattern) {
+        locationConditions.push({ [Op.iRegexp]: filters.workPattern });
+      }
+
+      if (filters.location) {
+        locationConditions.push({
+          [Op.iLike]: `%${escapeLike(filters.location)}%`
+        });
+      }
+
+      if (locationConditions.length === 1) {
+        where.location = locationConditions[0];
+      } else if (locationConditions.length > 1) {
+        where[Op.and] = locationConditions.map((condition) => ({
+          location: condition
+        }));
+      }
+
+      const { count, rows } = await JobListing.findAndCountAll({
+        where,
         include: [{
           model: User,
           as: 'employer',
           attributes: ['id', 'name', 'email']
         }],
-
         order: [
           ['createdAt', 'DESC'],
           ['id', 'DESC']
         ],
-
         limit,
-        offset: (page - 1) * limit
+        offset
       });
 
       return res.json({
@@ -147,102 +187,84 @@ const getAllJobs = async (req, res) => {
       });
     }
 
-
-    // --------------------------------------------------
-    // SEMANTIC SEARCH
-    // --------------------------------------------------
-
     const queryEmbedding = await getEmbedding(q);
 
-    const vectorString = `[${queryEmbedding.join(',')}]`;
+    const replacements = {
+      embedding: `[${queryEmbedding.join(',')}]`,
+      keywordPattern: `(^|[^[:alnum:]])${escapeRegex(q)}([^[:alnum:]]|$)`,
+      minSimilarity: SEARCH_MIN_SIMILARITY,
+      gap: SEARCH_GAP,
+      limit,
+      offset
+    };
 
-    /*
-      pgvector cosine distance:
+    const conditions = [];
 
-      embedding <=> query_embedding
+    if (filters.jobType) {
+      conditions.push('AND j.job_type ILIKE :jobType');
+      replacements.jobType = filters.jobType;
+    }
 
-      Lower distance = more semantically similar.
+    if (filters.workPattern) {
+      conditions.push('AND j.location ~* :workPattern');
+      replacements.workPattern = filters.workPattern;
+    }
 
-      We convert distance into similarity:
+    if (filters.location) {
+      conditions.push('AND j.location ILIKE :location');
+      replacements.location = `%${escapeLike(filters.location)}%`;
+    }
 
-      1 - cosine_distance
-    */
+    const orderBy = sortRecent
+      ? 'scored."createdAt" DESC, scored.id DESC'
+      : 'scored.similarity DESC';
 
-    const offset = (page - 1) * limit;
-
-    const jobs = await sequelize.query(
+    const rows = await sequelize.query(
       `
-      SELECT
-        j.id,
-        j.title,
-        j.description,
-        j.employer_id,
-        j.status,
-        j."createdAt",
-        j."updatedAt",
-        j.location,
-        j.job_type,
-        j.salary,
-        j.skills,
-
-        1 - (j.embedding <=> CAST(:embedding AS vector))
-          AS similarity,
-
-        u.id AS "employer.id",
-        u.name AS "employer.name",
-        u.email AS "employer.email"
-
-      FROM "JobListings" j
-
-      JOIN "Users" u
-        ON u.id = j.employer_id
-
-      WHERE j.status = 'open'
-        AND j.embedding IS NOT NULL
-
-      ORDER BY j.embedding <=> CAST(:embedding AS vector)
-
+      WITH scored AS (
+        SELECT
+          j.id,
+          j.title,
+          j.description,
+          j.employer_id,
+          j.status,
+          j."createdAt",
+          j."updatedAt",
+          j.location,
+          j.job_type,
+          j.salary,
+          j.skills,
+          1 - (j.embedding <=> CAST(:embedding AS vector)) AS similarity,
+          (
+            CONCAT_WS(' ', j.title, CAST(j.skills AS text)) ~* :keywordPattern
+          ) AS keyword_match,
+          u.id AS "employer.id",
+          u.name AS "employer.name",
+          u.email AS "employer.email"
+        FROM "JobListings" j
+        JOIN "Users" u ON u.id = j.employer_id
+        WHERE j.status = 'open'
+          AND j.embedding IS NOT NULL
+          ${conditions.join('\n          ')}
+      ),
+      best AS (
+        SELECT MAX(similarity) AS top FROM scored
+      )
+      SELECT scored.*, COUNT(*) OVER() AS total_count
+      FROM scored
+      CROSS JOIN best
+      WHERE scored.keyword_match
+         OR scored.similarity >= GREATEST(:minSimilarity, best.top - :gap)
+      ORDER BY scored.keyword_match DESC, ${orderBy}
       LIMIT :limit
       OFFSET :offset
       `,
-      {
-        replacements: {
-          embedding: vectorString,
-          limit,
-          offset
-        },
-
-        type: QueryTypes.SELECT
-      }
+      { replacements, type: QueryTypes.SELECT }
     );
 
+    const total = rows.length ? Number(rows[0].total_count) : 0;
 
-    // --------------------------------------------------
-    // COUNT SEARCH RESULTS
-    // --------------------------------------------------
-
-    const countResult = await sequelize.query(
-      `
-      SELECT COUNT(*)::integer AS count
-
-      FROM "JobListings" j
-
-      WHERE j.status = 'open'
-        AND j.embedding IS NOT NULL
-      `,
-      {
-        type: QueryTypes.SELECT
-      }
-    );
-
-    const total = countResult[0]?.count || 0;
-
-
-    // --------------------------------------------------
-    // FORMAT EMPLOYER OBJECT
-    // --------------------------------------------------
-
-    const formattedJobs = jobs.map(job => ({
+    const jobs = rows.map((job) => ({
       id: job.id,
       title: job.title,
       description: job.description,
@@ -254,9 +276,8 @@ const getAllJobs = async (req, res) => {
       job_type: job.job_type,
       salary: job.salary,
       skills: job.skills,
-
       similarity: Number(job.similarity),
-
+      keyword_match: job.keyword_match,
       employer: {
         id: job['employer.id'],
         name: job['employer.name'],
@@ -264,10 +285,8 @@ const getAllJobs = async (req, res) => {
       }
     }));
 
-
     res.json({
-      jobs: formattedJobs,
-
+      jobs,
       pagination: {
         page,
         limit,

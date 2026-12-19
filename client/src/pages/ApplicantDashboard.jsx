@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import api from "../api/axios";
 import "../theme.css";
@@ -148,8 +148,11 @@ const ApplicantDashboard = () => {
 
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
-  const [locationFilter, setLocationFilter] = useState("all");
+  const [locationInput, setLocationInput] = useState("");
+  const [location, setLocation] = useState("");
+  const [workMode, setWorkMode] = useState("all");
   const [jobTypeFilter, setJobTypeFilter] = useState("all");
+  const [sortBy, setSortBy] = useState("relevance");
 
   const [message, setMessage] = useState("");
   const [uploadingId, setUploadingId] = useState(null);
@@ -167,7 +170,15 @@ const ApplicantDashboard = () => {
     const requestId = ++latestRequest.current;
     try {
       const response = await api.get("/jobs", {
-        params: { page, limit: 10, q: search.trim() || undefined },
+        params: {
+          page,
+          limit: 10,
+          q: search.trim() || undefined,
+          job_type: jobTypeFilter === "all" ? undefined : jobTypeFilter,
+          work_mode: workMode === "all" ? undefined : workMode,
+          location: location || undefined,
+          sort: sortBy === "recent" ? "recent" : undefined,
+        },
       });
 
       if (requestId !== latestRequest.current) return;
@@ -219,22 +230,26 @@ const ApplicantDashboard = () => {
 
   useEffect(() => {
     const term = searchInput.trim();
-    if (term === search || term.length === 1) return;
+    const place = locationInput.trim();
+    const searchChanged = term !== search && term.length !== 1;
+    const placeChanged = place !== location;
+    if (!searchChanged && !placeChanged) return;
 
     const timer = setTimeout(() => {
       setPage(1);
       setSelectedJob(null);
-      setSearch(term);
+      if (searchChanged) setSearch(term);
+      if (placeChanged) setLocation(place);
     }, 200);
 
     return () => clearTimeout(timer);
-  }, [searchInput, search]);
+  }, [searchInput, search, locationInput, location]);
 
   useEffect(() => {
     fetchJobs();
     fetchApplications();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, search]);
+  }, [page, search, location, workMode, jobTypeFilter, sortBy]);
 
   // =========================================================
   // GET SCORE OBJECT
@@ -373,18 +388,6 @@ const ApplicantDashboard = () => {
 
   // Search is performed by the backend using semantic embeddings.
   // Only location and job-type filters are applied locally.
-  const filteredJobs = useMemo(() => {
-    return jobs.filter((job) => {
-      const matchesLocation =
-        locationFilter === "all" ||
-        job.location?.toLowerCase().includes(locationFilter.toLowerCase());
-      const matchesJobType =
-        jobTypeFilter === "all" ||
-        job.job_type?.toLowerCase().includes(jobTypeFilter.toLowerCase());
-      return matchesLocation && matchesJobType;
-    });
-  }, [jobs, locationFilter, jobTypeFilter]);
-
   const renderSkill = (skill) => {
     if (typeof skill === "string") return skill;
     if (skill && typeof skill === "object")
@@ -416,7 +419,7 @@ const ApplicantDashboard = () => {
                 </span>
                 <input
                   type="text"
-                  placeholder="Job title, skills or company"
+                  placeholder="Job title or skill"
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   onKeyDown={(e) => {
@@ -435,8 +438,14 @@ const ApplicantDashboard = () => {
                 <input
                   type="text"
                   placeholder="Location"
-                  value={locationFilter === "all" ? "" : locationFilter}
-                  onChange={(e) => setLocationFilter(e.target.value || "all")}
+                  value={locationInput}
+                  onChange={(e) => setLocationInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      setPage(1);
+                      setLocation(locationInput.trim());
+                    }
+                  }}
                 />
               </div>
               <button
@@ -444,6 +453,7 @@ const ApplicantDashboard = () => {
                 onClick={() => {
                   setPage(1);
                   setSearch(searchInput.trim());
+                  setLocation(locationInput.trim());
                 }}
               >
                 Search jobs
@@ -475,7 +485,9 @@ const ApplicantDashboard = () => {
                   onClick={() => {
                     setSearchInput("");
                     setSearch("");
-                    setLocationFilter("all");
+                    setLocationInput("");
+                    setLocation("");
+                    setWorkMode("all");
                     setJobTypeFilter("all");
                     setPage(1);
                   }}
@@ -499,7 +511,10 @@ const ApplicantDashboard = () => {
                         ? "filter-option selected"
                         : "filter-option"
                     }
-                    onClick={() => setJobTypeFilter(value)}
+                    onClick={() => {
+                      setPage(1);
+                      setJobTypeFilter(value);
+                    }}
                   >
                     <span className="filter-radio" />
                     {text}
@@ -518,11 +533,14 @@ const ApplicantDashboard = () => {
                   <button
                     key={value}
                     className={
-                      locationFilter === value
+                      workMode === value
                         ? "filter-option selected"
                         : "filter-option"
                     }
-                    onClick={() => setLocationFilter(value)}
+                    onClick={() => {
+                      setPage(1);
+                      setWorkMode(value);
+                    }}
                   >
                     <span className="filter-radio" />
                     {text}
@@ -545,13 +563,20 @@ const ApplicantDashboard = () => {
                   </span>
                   <h2>Open roles</h2>
                 </div>
-                <select className="sort-select" defaultValue="relevance">
+                <select
+                  className="sort-select"
+                  value={sortBy}
+                  onChange={(e) => {
+                    setPage(1);
+                    setSortBy(e.target.value);
+                  }}
+                >
                   <option value="relevance">Most relevant</option>
                   <option value="recent">Most recent</option>
                 </select>
               </div>
 
-              {filteredJobs.length === 0 ? (
+              {jobs.length === 0 ? (
                 <div className="empty-state">
                   <div className="empty-icon">
                     <IconEmpty />
@@ -560,7 +585,7 @@ const ApplicantDashboard = () => {
                   <p>Try changing your search or filters</p>
                 </div>
               ) : (
-                filteredJobs.map((job) => {
+                jobs.map((job) => {
                   const application = getApplicationForJob(job.id);
                   const applied = hasApplied(job.id);
                   const score = getScore(application);
