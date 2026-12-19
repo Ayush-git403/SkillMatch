@@ -386,9 +386,9 @@ const Navbar = () => {
         }
 
         .skillmatch-logo {
-          color: var(--ink);
+          color: var(--brand);
           text-decoration: none;
-          font-size: 18px;
+          font-size: 20px;
           font-weight: 600;
           line-height: 1;
         }
