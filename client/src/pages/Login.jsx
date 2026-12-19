@@ -4,6 +4,8 @@ import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 import API from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import useTheme from '../useTheme';
+import AuthBrand from '../components/AuthBrand';
+import PasswordField from '../components/PasswordField';
 import '../theme.css';
 import '../ui.css';
 
@@ -64,8 +66,7 @@ const Login = () => {
   return (
     <main className="auth-page">
       <div className="auth-card">
-        <h1>Log in</h1>
-        <p className="auth-sub">Enter your details to continue</p>
+        <AuthBrand tagline="Find roles that fit your resume" />
 
         {error && (
           <div className="auth-error" role="alert">
@@ -80,6 +81,7 @@ const Login = () => {
               id="email"
               type="email"
               name="email"
+              placeholder="you@example.com"
               value={form.email}
               onChange={handleChange}
               required
@@ -89,13 +91,11 @@ const Login = () => {
 
           <div className="field">
             <label htmlFor="password">Password</label>
-            <input
+            <PasswordField
               id="password"
-              type="password"
               name="password"
               value={form.password}
               onChange={handleChange}
-              required
               autoComplete="current-password"
             />
           </div>
@@ -105,27 +105,28 @@ const Login = () => {
             disabled={loading}
             className="btn btn-primary btn-block"
           >
-            {loading ? 'Logging in' : 'Log in'}
+            {loading ? 'Logging in' : 'Log in →'}
           </button>
         </form>
 
         {GOOGLE_CLIENT_ID && (
           <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-            <div className="auth-divider">or</div>
+            <div className="auth-divider">OR</div>
             <div className="auth-google">
               <GoogleLogin
                 onSuccess={handleGoogleSuccess}
                 onError={() => setError('Google sign-in failed')}
                 text="continue_with"
                 theme={theme === 'dark' ? 'filled_black' : 'outline'}
-                width="320"
+                size="large"
+                width="400"
               />
             </div>
           </GoogleOAuthProvider>
         )}
 
         <p className="auth-foot">
-          Don't have an account? <Link to="/register">Register</Link>
+          Don't have an account? <Link to="/register">Sign up</Link>
         </p>
       </div>
     </main>

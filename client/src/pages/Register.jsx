@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import API from '../api/axios';
 import { useAuth } from '../context/AuthContext';
+import AuthBrand from '../components/AuthBrand';
+import PasswordField from '../components/PasswordField';
 import '../theme.css';
 import '../ui.css';
 
@@ -36,8 +38,7 @@ const Register = () => {
   return (
     <main className="auth-page">
       <div className="auth-card">
-        <h1>Create your account</h1>
-        <p className="auth-sub">Find roles or hire candidates</p>
+        <AuthBrand tagline="Find roles or hire candidates" />
 
         {error && (
           <div className="auth-error" role="alert">
@@ -52,6 +53,7 @@ const Register = () => {
               id="name"
               type="text"
               name="name"
+              placeholder="Your name"
               value={form.name}
               onChange={handleChange}
               required
@@ -65,6 +67,7 @@ const Register = () => {
               id="email"
               type="email"
               name="email"
+              placeholder="you@example.com"
               value={form.email}
               onChange={handleChange}
               required
@@ -74,14 +77,14 @@ const Register = () => {
 
           <div className="field">
             <label htmlFor="password">Password</label>
-            <input
+            <PasswordField
               id="password"
-              type="password"
               name="password"
               value={form.password}
               onChange={handleChange}
-              required
               autoComplete="new-password"
+              placeholder="Min 6 characters"
+              minLength={6}
             />
           </div>
 
@@ -110,7 +113,7 @@ const Register = () => {
             disabled={loading}
             className="btn btn-primary btn-block"
           >
-            {loading ? 'Creating account' : 'Create account'}
+            {loading ? 'Creating account' : 'Create account →'}
           </button>
         </form>
 

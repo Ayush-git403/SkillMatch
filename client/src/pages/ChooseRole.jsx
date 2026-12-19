@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import API from '../api/axios';
 import { useAuth } from '../context/AuthContext';
+import AuthBrand from '../components/AuthBrand';
 import '../theme.css';
 import '../ui.css';
 
@@ -43,7 +44,8 @@ const ChooseRole = () => {
   return (
     <main className="auth-page">
       <div className="auth-card">
-        <h1>One last step</h1>
+        <AuthBrand tagline="Find roles that fit your resume" />
+        <h2 className="auth-heading">One last step</h2>
         <p className="auth-sub">
           How will you use SkillMatch? This can't be changed later.
         </p>
