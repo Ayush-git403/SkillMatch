@@ -1,46 +1,76 @@
 const { getEmbedding } = require("./embeddingClient");
 const { Resume, Score, Application, JobListing } = require("../models");
 
-// Small, static keyword list for the "matched skills" feature. Not
-// exhaustive — this is a simple overlap check, not NLP skill extraction.
-// Expand this list as needed; it's intentionally plain so it's easy to tune.
-const SKILL_KEYWORDS = [
-  "react",
-  "node.js",
-  "nodejs",
-  "express",
-  "postgresql",
-  "mongodb",
-  "mysql",
-  "redis",
-  "javascript",
-  "typescript",
-  "python",
-  "java",
-  "aws",
-  "docker",
-  "kubernetes",
-  "graphql",
-  "rest api",
-  "sql",
-  "git",
-  "ci/cd",
-  "jwt",
-  "socket.io",
-  "microservices",
-  "html",
-  "css",
-  "next.js",
-  "django",
-  "flask",
-];
+const SEMANTIC_LOW = 0.65;
+const SEMANTIC_HIGH = 0.85;
+const SKILL_WEIGHT = 0.6;
 
-function extractMatchedSkills(resumeText, jobText) {
-  const resumeLower = resumeText.toLowerCase();
-  const jobLower = jobText.toLowerCase();
-  return SKILL_KEYWORDS.filter(
-    (skill) => resumeLower.includes(skill) && jobLower.includes(skill),
+const ALIASES = {
+  "node.js": ["nodejs", "node js", "node"],
+  react: ["reactjs", "react.js", "react js"],
+  "next.js": ["nextjs", "next js"],
+  express: ["expressjs", "express.js"],
+  postgresql: ["postgres", "psql"],
+  mongodb: ["mongo"],
+  javascript: ["js"],
+  typescript: ["ts"],
+  sql: ["postgresql", "postgres", "mysql", "sqlite", "t-sql"],
+  "rest api": ["rest", "restful", "rest apis", "restful api", "restful apis"],
+  git: ["github", "gitlab"],
+  kubernetes: ["k8s"],
+  "machine learning": ["ml"],
+  "scikit-learn": ["sklearn", "scikit learn"],
+  tensorflow: ["tf"],
+  aws: ["amazon web services", "ec2"],
+  "ci/cd": ["cicd", "ci cd", "github actions", "jenkins"],
+  "power bi": ["powerbi"],
+  "spring boot": ["springboot", "spring"],
+  "user research": ["ux research"],
+};
+
+function parseSkills(value) {
+  let list = [];
+  if (Array.isArray(value)) {
+    list = value;
+  } else if (typeof value === "string" && value.trim()) {
+    try {
+      const parsed = JSON.parse(value);
+      list = Array.isArray(parsed) ? parsed : [value];
+    } catch {
+      list = value.split(",");
+    }
+  }
+  const seen = new Set();
+  return list
+    .map((skill) => String(skill).trim())
+    .filter((skill) => {
+      const key = skill.toLowerCase();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+}
+
+function escapeRegex(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function mentions(resumeLower, term) {
+  const pattern = new RegExp(
+    `(?:^|[^a-z0-9+#.])${escapeRegex(term)}(?![a-z0-9+#])`,
   );
+  return pattern.test(resumeLower);
+}
+
+function skillCoverage(resumeText, skills) {
+  const resumeLower = String(resumeText || "").toLowerCase();
+  const list = parseSkills(skills);
+  const matched = list.filter((skill) => {
+    const key = skill.toLowerCase();
+    const terms = [key, ...(ALIASES[key] || [])];
+    return terms.some((term) => mentions(resumeLower, term));
+  });
+  return { matched, total: list.length };
 }
 
 function cosineSimilarity(vecA, vecB) {
@@ -55,14 +85,20 @@ function cosineSimilarity(vecA, vecB) {
   return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
 }
 
-/**
- * Runs the full scoring pipeline for one application:
- * download resume -> extract text -> embed both texts -> cosine similarity
- * -> write Score row. Designed to be called from the SQS worker (next step),
- * but works standalone for now.
- *
- * @param {number} applicationId
- */
+function semanticScale(similarity) {
+  const scaled = (similarity - SEMANTIC_LOW) / (SEMANTIC_HIGH - SEMANTIC_LOW);
+  return Math.max(0, Math.min(1, scaled));
+}
+
+function combineScore(similarity, coverage) {
+  const semantic = semanticScale(similarity);
+  if (!coverage.total) return Math.round(semantic * 100);
+  const skills = coverage.matched.length / coverage.total;
+  return Math.round(
+    100 * (SKILL_WEIGHT * skills + (1 - SKILL_WEIGHT) * semantic),
+  );
+}
+
 async function scoreApplication(applicationId) {
   const resume = await Resume.findOne({
     where: { application_id: applicationId },
@@ -77,7 +113,6 @@ async function scoreApplication(applicationId) {
   if (!application.job)
     throw new Error(`Application ${applicationId} has no linked job`);
 
-  // Mark as processing up front so the frontend can show a live status
   const [score] = await Score.findOrCreate({
     where: { application_id: applicationId },
     defaults: { status: "processing" },
@@ -88,7 +123,14 @@ async function scoreApplication(applicationId) {
     const resumeText = resume.parsed_text;
     if (!resumeText) throw new Error("Resume has no extracted text");
 
-    const jobText = `${application.job.title}\n${application.job.description}`;
+    const skills = parseSkills(application.job.skills);
+    const jobText = [
+      application.job.title,
+      application.job.description,
+      skills.length ? `Skills: ${skills.join(", ")}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
 
     const [resumeEmbedding, jobEmbedding] = await Promise.all([
       getEmbedding(resumeText),
@@ -96,18 +138,14 @@ async function scoreApplication(applicationId) {
     ]);
 
     const similarity = cosineSimilarity(resumeEmbedding, jobEmbedding);
-    // Cosine similarity for text embeddings is typically 0-1 in practice,
-    // but clamp defensively before scaling to a 0-100 fit score.
-    const clamped = Math.max(0, Math.min(1, similarity));
-    const fitScore = Math.round(clamped * 100);
-
-    const matchedSkills = extractMatchedSkills(resumeText, jobText);
+    const coverage = skillCoverage(resumeText, skills);
+    const fitScore = combineScore(similarity, coverage);
 
     await score.update({
       status: "done",
       fit_score: fitScore,
       raw_similarity: similarity,
-      matched_skills: matchedSkills,
+      matched_skills: coverage.matched,
     });
 
     return score;
@@ -117,4 +155,11 @@ async function scoreApplication(applicationId) {
   }
 }
 
-module.exports = { scoreApplication, cosineSimilarity, extractMatchedSkills };
+module.exports = {
+  scoreApplication,
+  cosineSimilarity,
+  parseSkills,
+  skillCoverage,
+  semanticScale,
+  combineScore,
+};
