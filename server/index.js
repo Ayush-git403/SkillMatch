@@ -7,6 +7,7 @@ app.set('trust proxy', 1);
 
 const { sequelize } = require('./models');
 const { startScoreQueue } = require('./services/scoreQueue');
+const { ensureVectorSchema } = require('./services/vectorSchema');
 
 const allowedOrigins = [
   'http://localhost:3000',
@@ -63,6 +64,8 @@ async function startServer() {
   try {
     await sequelize.sync();
     console.log('Database synced');
+
+    await ensureVectorSchema();
 
     startScoreQueue();
 
