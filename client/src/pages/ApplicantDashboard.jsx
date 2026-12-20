@@ -126,6 +126,7 @@ const ApplicantDashboard = () => {
   const [workMode, setWorkMode] = useState("all");
   const [jobTypeFilter, setJobTypeFilter] = useState("all");
   const [sortBy, setSortBy] = useState("relevance");
+  const sortTouched = useRef(false);
 
   const [profileResume, setProfileResume] = useState(null);
   const [resumeLoaded, setResumeLoaded] = useState(false);
@@ -154,7 +155,7 @@ const ApplicantDashboard = () => {
           job_type: jobTypeFilter === "all" ? undefined : jobTypeFilter,
           work_mode: workMode === "all" ? undefined : workMode,
           location: location || undefined,
-          sort: sortBy === "recent" ? "recent" : undefined,
+          sort: sortBy === "relevance" ? undefined : sortBy,
         },
       });
 
@@ -209,6 +210,7 @@ const ApplicantDashboard = () => {
       const response = await api.get("/profile/resume");
       const resume = response.data?.resume || null;
       setProfileResume(resume);
+      if (resume && !sortTouched.current) setSortBy("match");
     } catch (error) {
       console.error("Failed to fetch resume:", error);
     } finally {
@@ -378,6 +380,7 @@ const ApplicantDashboard = () => {
       const response = await api.post("/profile/resume", formData);
 
       setProfileResume(response.data.resume);
+      if (!sortTouched.current) setSortBy("match");
       setMessage("Resume saved. Your fit scores are being updated");
       await Promise.all([fetchApplications(), fetchJobs()]);
     } catch (error) {
@@ -647,10 +650,12 @@ const ApplicantDashboard = () => {
                   className="sort-select"
                   value={sortBy}
                   onChange={(e) => {
+                    sortTouched.current = true;
                     setPage(1);
                     setSortBy(e.target.value);
                   }}
                 >
+                  {profileResume && <option value="match">Best match</option>}
                   <option value="relevance">Most relevant</option>
                   <option value="recent">Most recent</option>
                 </select>
@@ -728,7 +733,7 @@ const ApplicantDashboard = () => {
                         </div>
                       </div>
 
-                      {score !== null && (
+                      {score !== null ? (
                         <div className="mini-score">
                           <div className="mini-score-ring-wrap">
                             <ScoreRing value={score} size={34} stroke={3} />
@@ -736,6 +741,23 @@ const ApplicantDashboard = () => {
                           </div>
                           <span>Fit score</span>
                         </div>
+                      ) : (
+                        !applied &&
+                        job.match_score != null && (
+                          <div className="mini-score">
+                            <div className="mini-score-ring-wrap">
+                              <ScoreRing
+                                value={job.match_score}
+                                size={34}
+                                stroke={3}
+                              />
+                              <span className="mini-score-num">
+                                {job.match_score}
+                              </span>
+                            </div>
+                            <span>Estimated fit</span>
+                          </div>
+                        )
                       )}
                     </article>
                   );
@@ -821,6 +843,43 @@ const ApplicantDashboard = () => {
                     const matchedSkills = getMatchedSkills(application);
 
                     if (!application) {
+                      if (profileResume && selectedJob.match_score != null) {
+                        return (
+                          <div className="ai-result-card">
+                            <div className="ai-result-header">
+                              <div>
+                                <h3>Estimated fit</h3>
+                                <p className="fit-note">
+                                  Based on your saved resume. Apply to confirm
+                                  your score
+                                </p>
+                              </div>
+                              <div className="large-score-ring-wrap">
+                                <ScoreRing
+                                  value={selectedJob.match_score}
+                                  size={84}
+                                  stroke={6}
+                                />
+                                <div className="large-score">
+                                  {selectedJob.match_score}
+                                  <span>%</span>
+                                </div>
+                              </div>
+                            </div>
+                            <SkillGroup
+                              title="Matching skills"
+                              skills={selectedJob.match_skills}
+                            />
+                            <SkillGroup
+                              title="Not found in your resume"
+                              skills={selectedJob.missing_skills}
+                              missing
+                              hint="Add these to your resume if you have them"
+                            />
+                          </div>
+                        );
+                      }
+
                       return (
                         <div className="ai-match-card">
                           <h3>Check your fit</h3>
@@ -1421,6 +1480,7 @@ const ApplicantDashboard = () => {
         .resume-upload.secondary { background: var(--card); border: 1px solid var(--line); color: var(--ink); }
         .resume-upload.secondary:hover { background: var(--raised); border-color: var(--line-strong); }
 
+        .fit-note { margin: 4px 0 0; color: var(--text-2); font-size: 13px; line-height: 20px; }
         .skill-list.missing span { background: transparent; border-style: dashed; border-color: var(--line-strong); color: var(--text-2); }
         .skill-hint { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 16px; }
         .application-matched-skills .missing small { background: transparent; border: 1px dashed var(--line-strong); color: var(--text-2); }
