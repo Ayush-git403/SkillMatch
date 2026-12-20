@@ -22,6 +22,16 @@ const EmployerDashboard = () => {
 
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+
+  const emptyForm = {
+    title: '',
+    description: '',
+    location: '',
+    job_type: 'Full-time',
+    salary: '',
+    skills: '',
+  };
 
   // -----------------------------
   // FETCH EMPLOYER JOBS
@@ -52,9 +62,9 @@ const EmployerDashboard = () => {
   };
 
   // -----------------------------
-  // POST JOB
+  // POST OR EDIT JOB
   // -----------------------------
-  const handlePostJob = async (e) => {
+  const handleSubmitJob = async (e) => {
     e.preventDefault();
 
     setMessage('');
@@ -67,39 +77,74 @@ const EmployerDashboard = () => {
         location: form.location.trim(),
         job_type: form.job_type,
         salary: form.salary ? Number(form.salary) : null,
-
-        // Convert:
-        // "React, Node.js, PostgreSQL"
-        // ->
-        // ["React", "Node.js", "PostgreSQL"]
         skills: form.skills
           .split(',')
           .map((skill) => skill.trim())
           .filter(Boolean),
       };
 
-      await API.post('/jobs', jobData);
+      if (editingId) {
+        await API.put(`/jobs/${editingId}`, jobData);
+        setMessage('Changes saved');
+      } else {
+        await API.post('/jobs', jobData);
+        setMessage('Job posted');
+      }
 
-      setMessage('Job posted');
-
-      setForm({
-        title: '',
-        description: '',
-        location: '',
-        job_type: 'Full-time',
-        salary: '',
-        skills: '',
-      });
+      setForm(emptyForm);
+      setEditingId(null);
 
       await fetchMyJobs();
     } catch (err) {
-      console.error('Error posting job:', err);
+      console.error('Error saving job:', err);
 
       setMessage(
-        err.response?.data?.message || 'Could not post the job'
+        err.response?.data?.message || 'Could not save the job'
       );
     } finally {
       setLoading(false);
+    }
+  };
+
+  const startEdit = (job) => {
+    const jobType = ['Full-time', 'Part-time', 'Internship', 'Contract', 'Remote'].find(
+      (option) => option.toLowerCase() === String(job.job_type || '').toLowerCase()
+    );
+
+    setEditingId(job.id);
+    setMessage('');
+    setForm({
+      title: job.title || '',
+      description: job.description || '',
+      location: job.location || '',
+      job_type: jobType || 'Full-time',
+      salary: job.salary ? String(job.salary) : '',
+      skills: Array.isArray(job.skills) ? job.skills.join(', ') : '',
+    });
+
+    document
+      .getElementById('job-form')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setForm(emptyForm);
+  };
+
+  const toggleJobStatus = async (job) => {
+    const nextStatus = job.status === 'closed' ? 'open' : 'closed';
+
+    try {
+      const res = await API.put(`/jobs/${job.id}`, { status: nextStatus });
+
+      setJobs((current) =>
+        current.map((item) => (item.id === job.id ? res.data.job : item))
+      );
+      setMessage(nextStatus === 'closed' ? 'Job closed' : 'Job reopened');
+    } catch (err) {
+      console.error('Error updating job status:', err);
+      setMessage(err.response?.data?.message || 'Could not update the job');
     }
   };
 
@@ -150,6 +195,8 @@ const EmployerDashboard = () => {
         setApplications([]);
       }
 
+      if (editingId === jobId) cancelEdit();
+
       await fetchMyJobs();
     } catch (err) {
       console.error('Error deleting job:', err);
@@ -166,10 +213,14 @@ const EmployerDashboard = () => {
           <p>Post roles and review the people who apply</p>
         </header>
 
-        <section className="panel">
+        <section className="panel" id="job-form">
           <div className="panel-head">
-            <h2>Post a job</h2>
-            <p>Add the details candidates will see in the listing</p>
+            <h2>{editingId ? 'Edit job' : 'Post a job'}</h2>
+            <p>
+              {editingId
+                ? 'Update the listing. Changes to the title, description or skills refresh fit scores'
+                : 'Add the details candidates will see in the listing'}
+            </p>
           </div>
 
           {message && (
@@ -192,7 +243,7 @@ const EmployerDashboard = () => {
             </div>
           )}
 
-          <form onSubmit={handlePostJob}>
+          <form onSubmit={handleSubmitJob}>
             <div className="field">
               <label htmlFor="title">Job title</label>
               <input
@@ -281,9 +332,24 @@ const EmployerDashboard = () => {
               </div>
             </div>
 
-            <button type="submit" disabled={loading} className="btn btn-primary">
-              {loading ? 'Posting' : 'Post job'}
-            </button>
+            <div className="form-actions">
+              <button type="submit" disabled={loading} className="btn btn-primary">
+                {loading
+                  ? 'Saving'
+                  : editingId
+                    ? 'Save changes'
+                    : 'Post job'}
+              </button>
+              {editingId && (
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={cancelEdit}
+                >
+                  Cancel
+                </button>
+              )}
+            </div>
           </form>
         </section>
 
@@ -303,7 +369,9 @@ const EmployerDashboard = () => {
                 <article
                   key={job.id}
                   className={
-                    job.id === selectedJob ? 'job-item selected' : 'job-item'
+                    'job-item' +
+                    (job.id === selectedJob ? ' selected' : '') +
+                    (job.status === 'closed' ? ' closed' : '')
                   }
                 >
                   <div className="job-item-top">
@@ -343,7 +411,19 @@ const EmployerDashboard = () => {
                       className="btn btn-secondary"
                       onClick={() => handleViewApplications(job.id)}
                     >
-                      View applications
+                      Applications
+                    </button>
+                    <button
+                      className="btn btn-secondary"
+                      onClick={() => startEdit(job)}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      className="btn btn-secondary"
+                      onClick={() => toggleJobStatus(job)}
+                    >
+                      {job.status === 'closed' ? 'Reopen' : 'Close'}
                     </button>
                     <button
                       className="btn btn-danger"
@@ -533,6 +613,10 @@ const EmployerDashboard = () => {
           .application-row { flex-direction: column; align-items: flex-start; gap: 12px; }
           .application-side { flex-wrap: wrap; }
         }
+
+        .form-actions { display: flex; gap: 12px; }
+        .job-item.closed { opacity: 0.7; }
+        .job-item-actions { flex-wrap: wrap; }
       `}</style>
     </div>
   );

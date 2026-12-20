@@ -1,6 +1,7 @@
 const { Op, QueryTypes } = require('sequelize');
 const { JobListing, User, sequelize } = require('../models');
 const { getEmbedding } = require('../services/embeddingClient');
+const { kick } = require('../services/scoreQueue');
 
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 50;
@@ -359,6 +360,16 @@ const getMyJobs = async (req, res) => {
 
 
 // UPDATE JOB
+const UPDATABLE_FIELDS = [
+  'title',
+  'description',
+  'location',
+  'job_type',
+  'salary',
+  'skills',
+  'status'
+];
+
 const updateJob = async (req, res) => {
   try {
     const job = await JobListing.findByPk(req.params.id);
@@ -375,34 +386,89 @@ const updateJob = async (req, res) => {
       });
     }
 
-    await job.update(req.body);
+    const updates = {};
 
-    // Regenerate embedding because job content may have changed
-    const updatedSkills = Array.isArray(req.body.skills)
-      ? req.body.skills
-      : job.skills;
+    for (const field of UPDATABLE_FIELDS) {
+      if (req.body[field] !== undefined) {
+        updates[field] = req.body[field];
+      }
+    }
 
-    const jobText = buildJobText({
-      title: job.title,
-      description: job.description,
-      skills: updatedSkills
-    });
+    if (updates.status !== undefined && !['open', 'closed'].includes(updates.status)) {
+      return res.status(400).json({ message: 'Status must be open or closed' });
+    }
 
-    const embedding = await getEmbedding(jobText);
-
-    await sequelize.query(
-      `
-      UPDATE "JobListings"
-      SET embedding = :embedding
-      WHERE id = :id
-      `,
-      {
-        replacements: {
-          embedding: `[${embedding.join(',')}]`,
-          id: job.id
+    for (const field of ['title', 'description']) {
+      if (updates[field] !== undefined) {
+        updates[field] = String(updates[field]).trim();
+        if (!updates[field]) {
+          return res.status(400).json({ message: `${field} cannot be empty` });
         }
       }
+    }
+
+    if (updates.skills !== undefined) {
+      const rawSkills = Array.isArray(updates.skills)
+        ? updates.skills
+        : String(updates.skills).split(',');
+
+      updates.skills = rawSkills
+        .map((skill) => String(skill).trim())
+        .filter(Boolean);
+    }
+
+    if (updates.salary !== undefined) {
+      updates.salary =
+        updates.salary === null || updates.salary === ''
+          ? null
+          : String(updates.salary);
+    }
+
+    const contentChanged = ['title', 'description', 'skills'].some(
+      (field) =>
+        updates[field] !== undefined &&
+        JSON.stringify(updates[field]) !== JSON.stringify(job[field])
     );
+
+    await job.update(updates);
+
+    if (contentChanged) {
+      const jobText = buildJobText({
+        title: job.title,
+        description: job.description,
+        skills: job.skills
+      });
+
+      const embedding = await getEmbedding(jobText);
+
+      await sequelize.query(
+        `
+        UPDATE "JobListings"
+        SET embedding = :embedding
+        WHERE id = :id
+        `,
+        {
+          replacements: {
+            embedding: `[${embedding.join(',')}]`,
+            id: job.id
+          }
+        }
+      );
+
+      await sequelize.query(
+        `
+        UPDATE "Scores"
+        SET status = 'pending'
+        WHERE status IN ('done', 'failed')
+          AND application_id IN (
+            SELECT id FROM "Applications" WHERE job_id = :id
+          )
+        `,
+        { replacements: { id: job.id } }
+      );
+
+      kick();
+    }
 
     const updatedJob = await JobListing.findByPk(job.id);
 
