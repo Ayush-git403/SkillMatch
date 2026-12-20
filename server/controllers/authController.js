@@ -24,7 +24,25 @@ const issueSession = (user, roleName) => {
 // REGISTER
 const register = async (req, res) => {
   try {
-    const { name, email, password, role_name } = req.body;
+    const { password, role_name } = req.body;
+    const name = String(req.body.name || '').trim();
+    const email = String(req.body.email || '').trim();
+
+    if (!name) {
+      return res.status(400).json({ message: 'Name is required' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ message: 'Enter a valid email address' });
+    }
+    if (typeof password !== 'string' || password.length < 6) {
+      return res.status(400).json({ message: 'Password must be at least 6 characters' });
+    }
+    if (password.length > 72) {
+      return res.status(400).json({ message: 'Password must be 72 characters or fewer' });
+    }
+    if (!['applicant', 'employer'].includes(role_name)) {
+      return res.status(400).json({ message: 'Invalid role' });
+    }
 
     // Check if user already exists
     const existingUser = await User.findOne({ where: { email } });
