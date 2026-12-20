@@ -86,6 +86,26 @@ const IconUpload = () => (
   </svg>
 );
 
+const SkillGroup = ({ title, skills, missing = false, hint }) => {
+  const list = (skills || []).map((skill) =>
+    typeof skill === "string" ? skill : skill?.name || skill?.skill || "",
+  ).filter(Boolean);
+
+  if (list.length === 0) return null;
+
+  return (
+    <div className="matched-skills">
+      <span className="matched-title">{title}</span>
+      <div className={missing ? "skill-list missing" : "skill-list"}>
+        {list.map((skill, index) => (
+          <span key={index}>{skill}</span>
+        ))}
+      </div>
+      {hint && <p className="skill-hint">{hint}</p>}
+    </div>
+  );
+};
+
 // Circular progress ring for the fit score — replaces the old flat
 // bordered-circle-with-a-number. Animates in on mount/update.
 const ScoreRing = ({
@@ -923,20 +943,16 @@ const ApplicantDashboard = () => {
                           </div>
                         </div>
 
-                        {matchedSkills.length > 0 && (
-                          <div className="matched-skills">
-                            <span className="matched-title">
-                              Matching skills
-                            </span>
-                            <div className="skill-list">
-                              {matchedSkills.map((skill, index) => {
-                                const skillText = renderSkill(skill);
-                                if (!skillText) return null;
-                                return <span key={index}>{skillText}</span>;
-                              })}
-                            </div>
-                          </div>
-                        )}
+                        <SkillGroup
+                          title="Matching skills"
+                          skills={matchedSkills}
+                        />
+                        <SkillGroup
+                          title="Not found in your resume"
+                          skills={application.missing_skills}
+                          missing
+                          hint="Add these to your resume if you have them"
+                        />
                       </div>
                     );
                   })()}
@@ -1063,9 +1079,22 @@ const ApplicantDashboard = () => {
                           <div className="application-matched-skills">
                             <span>Matching skills</span>
                             <div>
-                              {matchedSkills.slice(0, 5).map((skill, index) => (
+                              {matchedSkills.slice(0, 6).map((skill, index) => (
                                 <small key={index}>{renderSkill(skill)}</small>
                               ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {(application.missing_skills || []).length > 0 && (
+                          <div className="application-matched-skills">
+                            <span>Not found in your resume</span>
+                            <div className="missing">
+                              {application.missing_skills
+                                .slice(0, 6)
+                                .map((skill, index) => (
+                                  <small key={index}>{renderSkill(skill)}</small>
+                                ))}
                             </div>
                           </div>
                         )}
@@ -1443,6 +1472,9 @@ const ApplicantDashboard = () => {
         .resume-upload.secondary { background: var(--card); border: 1px solid var(--line); color: var(--ink); }
         .resume-upload.secondary:hover { background: var(--raised); border-color: var(--line-strong); }
 
+        .skill-list.missing span { background: transparent; border-style: dashed; border-color: var(--line-strong); color: var(--text-2); }
+        .skill-hint { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 16px; }
+        .application-matched-skills .missing small { background: transparent; border: 1px dashed var(--line-strong); color: var(--text-2); }
         @media (max-width: 850px) {
           .sm-side { margin-bottom: 20px; }
           .sm-side .sm-filter-sidebar { margin-bottom: 0; display: none; }

@@ -73,6 +73,11 @@ function skillCoverage(resumeText, skills) {
   return { matched, total: list.length };
 }
 
+function missingSkills(skills, matched) {
+  const have = new Set((matched || []).map((skill) => String(skill).toLowerCase()));
+  return parseSkills(skills).filter((skill) => !have.has(skill.toLowerCase()));
+}
+
 function parseVector(text) {
   if (!text) return null;
   try {
@@ -194,6 +199,7 @@ module.exports = {
   cosineSimilarity,
   parseSkills,
   skillCoverage,
+  missingSkills,
   semanticScale,
   combineScore,
 };

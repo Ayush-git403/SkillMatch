@@ -1,4 +1,5 @@
 const { Application, JobListing, User } = require("../models");
+const { missingSkills } = require("../services/scoringService");
 const { kick } = require("../services/scoreQueue");
 const {
   getProfileResume,
@@ -80,6 +81,10 @@ const getMyApplications = async (req, res) => {
       applications.map((a) => ({
         ...a.toJSON(),
         resume_url: a.resume ? a.resume.original_file_name || "uploaded" : null,
+        missing_skills:
+          a.score && a.score.status === "done"
+            ? missingSkills(a.job?.skills, a.score.matched_skills)
+            : [],
       })),
     );
   } catch (err) {
