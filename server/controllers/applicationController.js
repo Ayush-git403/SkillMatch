@@ -110,11 +110,23 @@ const getJobApplications = async (req, res) => {
           as: "applicant",
           attributes: ["id", "name", "email"],
         },
+        {
+          association: "score",
+          attributes: ["fit_score", "matched_skills", "status"],
+        },
       ],
       order: [["createdAt", "DESC"]],
     });
 
-    res.json(applications);
+    res.json(
+      applications.map((a) => ({
+        ...a.toJSON(),
+        missing_skills:
+          a.score && a.score.status === "done"
+            ? missingSkills(job.skills, a.score.matched_skills)
+            : [],
+      })),
+    );
   } catch (err) {
     res.status(500).json({ message: "Server error", error: err.message });
   }

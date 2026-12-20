@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import api from "../api/axios";
+import ScoreRing from "../components/ScoreRing";
 import "../theme.css";
 
 // ============================================================
@@ -103,54 +104,6 @@ const SkillGroup = ({ title, skills, missing = false, hint }) => {
       </div>
       {hint && <p className="skill-hint">{hint}</p>}
     </div>
-  );
-};
-
-// Circular progress ring for the fit score — replaces the old flat
-// bordered-circle-with-a-number. Animates in on mount/update.
-const ScoreRing = ({
-  value,
-  size = 40,
-  stroke = 4,
-  trackColor = "var(--line)",
-  fillColor = "var(--ink)",
-}) => {
-  const radius = (size - stroke) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const clamped = Math.max(0, Math.min(100, value ?? 0));
-  const offset = circumference - (clamped / 100) * circumference;
-
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox={`0 0 ${size} ${size}`}
-      style={{ display: "block" }}
-    >
-      <circle
-        cx={size / 2}
-        cy={size / 2}
-        r={radius}
-        fill="none"
-        strokeWidth={stroke}
-        style={{ stroke: trackColor }}
-      />
-      <circle
-        cx={size / 2}
-        cy={size / 2}
-        r={radius}
-        fill="none"
-        strokeWidth={stroke}
-        strokeLinecap="round"
-        strokeDasharray={circumference}
-        strokeDashoffset={offset}
-        transform={`rotate(-90 ${size / 2} ${size / 2})`}
-        style={{
-          stroke: fillColor,
-          transition: "stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1)",
-        }}
-      />
-    </svg>
   );
 };
 
@@ -1021,13 +974,9 @@ const ApplicantDashboard = () => {
                           </h3>
                         </div>
                         <span
-                          className={
-                            status === "completed"
-                              ? "status completed"
-                              : "status"
-                          }
+                          className={`status ${application.status || "pending"}`}
                         >
-                          {status}
+                          {application.status || "pending"}
                         </span>
                       </div>
 
@@ -1475,6 +1424,9 @@ const ApplicantDashboard = () => {
         .skill-list.missing span { background: transparent; border-style: dashed; border-color: var(--line-strong); color: var(--text-2); }
         .skill-hint { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 16px; }
         .application-matched-skills .missing small { background: transparent; border: 1px dashed var(--line-strong); color: var(--text-2); }
+        .status.shortlisted { color: var(--positive); }
+        .status.rejected { color: var(--negative); }
+
         @media (max-width: 850px) {
           .sm-side { margin-bottom: 20px; }
           .sm-side .sm-filter-sidebar { margin-bottom: 0; display: none; }

@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import API from '../api/axios';
 import { useAuth } from '../context/AuthContext';
+import ScoreRing from '../components/ScoreRing';
 import '../theme.css';
 import '../ui.css';
 
@@ -23,6 +24,7 @@ const EmployerDashboard = () => {
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [appSort, setAppSort] = useState('fit');
 
   const emptyForm = {
     title: '',
@@ -204,6 +206,17 @@ const EmployerDashboard = () => {
   };
 
   const selectedJobTitle = jobs.find((job) => job.id === selectedJob)?.title;
+
+  const sortedApplications = useMemo(() => {
+    if (appSort !== 'fit') return applications;
+
+    const scoreOf = (app) =>
+      app.score?.status === 'done' && app.score.fit_score != null
+        ? Number(app.score.fit_score)
+        : -1;
+
+    return [...applications].sort((a, b) => scoreOf(b) - scoreOf(a));
+  }, [applications, appSort]);
 
   return (
     <div className="employer-page">
@@ -440,47 +453,116 @@ const EmployerDashboard = () => {
 
         {selectedJob && (
           <section className="panel">
-            <div className="panel-head">
-              <h2>Applications</h2>
-              <p>{selectedJobTitle || `Job #${selectedJob}`}</p>
+            <div className="panel-head panel-head-row">
+              <div>
+                <h2>Applications</h2>
+                <p>{selectedJobTitle || `Job #${selectedJob}`}</p>
+              </div>
+              {applications.length > 1 && (
+                <div className="segmented" role="group" aria-label="Sort applicants">
+                  {[
+                    ['fit', 'Best fit'],
+                    ['recent', 'Newest'],
+                  ].map(([value, text]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      className={appSort === value ? 'selected' : ''}
+                      aria-pressed={appSort === value}
+                      onClick={() => setAppSort(value)}
+                    >
+                      {text}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             {applications.length === 0 ? (
               <div className="empty">No applications yet</div>
             ) : (
               <div className="application-list">
-                {applications.map((app) => (
-                  <div key={app.id} className="application-row">
-                    <div>
-                      <h3>{app.applicant?.name || 'Applicant'}</h3>
-                      <p>{app.applicant?.email || 'No email available'}</p>
-                    </div>
+                {sortedApplications.map((app) => {
+                  const done =
+                    app.score?.status === 'done' && app.score.fit_score != null;
+                  const fit = done ? Math.round(Number(app.score.fit_score)) : null;
+                  const matched = Array.isArray(app.score?.matched_skills)
+                    ? app.score.matched_skills
+                    : [];
+                  const missing = app.missing_skills || [];
+                  const totalSkills = matched.length + missing.length;
 
-                    <div className="application-side">
-                      <span
-                        className={`application-status ${app.status || 'pending'}`}
-                      >
-                        {app.status || 'pending'}
-                      </span>
-                      <div className="application-actions">
-                        <button
-                          className="btn btn-secondary"
-                          onClick={() =>
-                            handleStatusUpdate(app.id, 'shortlisted')
-                          }
+                  return (
+                    <div key={app.id} className="application-row">
+                      <div>
+                        <h3>{app.applicant?.name || 'Applicant'}</h3>
+                        <p>{app.applicant?.email || 'No email available'}</p>
+                      </div>
+
+                      <div className="fit-cell">
+                        {done ? (
+                          <>
+                            <div className="fit-ring">
+                              <ScoreRing value={fit} size={44} stroke={4} />
+                              <span>{fit}</span>
+                            </div>
+                            <div className="fit-meta">
+                              <strong>{fit}% fit</strong>
+                              {totalSkills > 0 && (
+                                <small>
+                                  {matched.length} of {totalSkills} skills
+                                </small>
+                              )}
+                            </div>
+                          </>
+                        ) : (
+                          <span className="fit-none">
+                            {app.score &&
+                            ['pending', 'processing'].includes(app.score.status)
+                              ? 'Scoring'
+                              : 'No fit score'}
+                          </span>
+                        )}
+                        {done && (matched.length > 0 || missing.length > 0) && (
+                          <div className="fit-skills">
+                            {matched.slice(0, 4).map((skill) => (
+                              <span key={`m-${skill}`}>{skill}</span>
+                            ))}
+                            {missing.slice(0, 3).map((skill) => (
+                              <span key={`x-${skill}`} className="missing">
+                                {skill}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="application-side">
+                        <span
+                          className={`application-status ${app.status || 'pending'}`}
                         >
-                          Shortlist
-                        </button>
-                        <button
-                          className="btn btn-danger"
-                          onClick={() => handleStatusUpdate(app.id, 'rejected')}
-                        >
-                          Reject
-                        </button>
+                          {app.status || 'pending'}
+                        </span>
+                        <div className="application-actions">
+                          <button
+                            className="btn btn-secondary"
+                            onClick={() =>
+                              handleStatusUpdate(app.id, 'shortlisted')
+                            }
+                          >
+                            Shortlist
+                          </button>
+                          <button
+                            className="btn btn-danger"
+                            onClick={() => handleStatusUpdate(app.id, 'rejected')}
+                          >
+                            Reject
+                          </button>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </section>
@@ -614,9 +696,42 @@ const EmployerDashboard = () => {
           .application-side { flex-wrap: wrap; }
         }
 
+        .panel-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
         .form-actions { display: flex; gap: 12px; }
         .job-item.closed { opacity: 0.7; }
         .job-item-actions { flex-wrap: wrap; }
+
+        .segmented { display: inline-flex; padding: 4px; gap: 4px; background: var(--raised); border-radius: 8px; }
+        .segmented button {
+          height: 32px;
+          padding: 0 12px;
+          background: transparent;
+          border: none;
+          border-radius: 6px;
+          color: var(--text-2);
+          font-family: inherit;
+          font-size: 13px;
+          cursor: pointer;
+          transition: color 0.15s var(--ease), background-color 0.15s var(--ease);
+        }
+        .segmented button:hover { color: var(--ink); }
+        .segmented button.selected { background: var(--card); color: var(--ink); font-weight: 500; }
+
+        .application-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; }
+        .fit-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+        .fit-ring { position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .fit-ring span { position: absolute; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 500; }
+        .fit-meta strong { display: block; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 500; }
+        .fit-meta small { color: var(--muted); font-size: 12px; }
+        .fit-none { color: var(--muted); font-size: 13px; }
+        .fit-skills { width: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
+        .fit-skills span { padding: 2px 8px; background: var(--raised); border-radius: 6px; color: var(--text-2); font-size: 12px; line-height: 16px; }
+        .fit-skills span.missing { background: transparent; border: 1px dashed var(--line-strong); color: var(--muted); }
+
+        @media (max-width: 700px) {
+          .application-row { grid-template-columns: 1fr; }
+          .panel-head-row { flex-direction: column; }
+        }
       `}</style>
     </div>
   );
