@@ -153,6 +153,7 @@ const ApplicantDashboard = () => {
   const [workMode, setWorkMode] = useState("all");
   const [jobTypeFilter, setJobTypeFilter] = useState("all");
   const [sortBy, setSortBy] = useState("relevance");
+  const [showFilters, setShowFilters] = useState(false);
 
   const [message, setMessage] = useState("");
   const [uploadingId, setUploadingId] = useState(null);
@@ -188,6 +189,9 @@ const ApplicantDashboard = () => {
         ? response.data
         : response.data.jobs || [];
       setJobs(data);
+      setMessage((current) =>
+        current === "Unable to load jobs." ? "" : current,
+      );
 
       if (!Array.isArray(response.data) && response.data.pagination) {
         setPagination(response.data.pagination);
@@ -386,6 +390,23 @@ const ApplicantDashboard = () => {
     }
   };
 
+  const openJob = async (jobId) => {
+    let job = jobs.find((item) => item.id === jobId);
+
+    if (!job) {
+      try {
+        const response = await api.get(`/jobs/${jobId}`);
+        job = response.data;
+      } catch (error) {
+        setMessage("Unable to open this job");
+        return;
+      }
+    }
+
+    setSelectedJob(job);
+    setActiveTab("jobs");
+  };
+
   // Search is performed by the backend using semantic embeddings.
   // Only location and job-type filters are applied locally.
   const renderSkill = (skill) => {
@@ -478,7 +499,27 @@ const ApplicantDashboard = () => {
         {activeTab === "jobs" && (
           <div className="sm-job-layout">
             {/* FILTER SIDEBAR */}
-            <aside className="sm-filter-sidebar">
+            <div className="sm-side">
+            <button
+              type="button"
+              className="filters-toggle"
+              aria-expanded={showFilters}
+              onClick={() => setShowFilters((open) => !open)}
+            >
+              Filters
+              {(jobTypeFilter !== "all" || workMode !== "all" || location) && (
+                <span className="filters-count">
+                  {(jobTypeFilter !== "all" ? 1 : 0) +
+                    (workMode !== "all" ? 1 : 0) +
+                    (location ? 1 : 0)}
+                </span>
+              )}
+            </button>
+            <aside
+              className={
+                showFilters ? "sm-filter-sidebar open" : "sm-filter-sidebar"
+              }
+            >
               <div className="filter-header">
                 <h3>Filter jobs</h3>
                 <button
@@ -553,6 +594,7 @@ const ApplicantDashboard = () => {
                 <p>Apply to a role, then upload your resume to see how well it matches</p>
               </div>
             </aside>
+            </div>
 
             {/* JOB LIST */}
             <section className="sm-job-list">
@@ -968,17 +1010,7 @@ const ApplicantDashboard = () => {
                                 {score !== null ? `${score}%` : "--"}
                               </strong>
                             </div>
-                            <button
-                              onClick={() => {
-                                const job = jobs.find(
-                                  (j) => j.id === application.job_id,
-                                );
-                                if (job) {
-                                  setSelectedJob(job);
-                                  setActiveTab("jobs");
-                                }
-                              }}
-                            >
+                            <button onClick={() => openJob(application.job_id)}>
                               View job
                             </button>
                           </div>
@@ -1329,6 +1361,41 @@ const ApplicantDashboard = () => {
           .applications-heading { flex-direction: column; }
           .applications-heading h1 { font-size: 28px; }
           .application-count { width: 100%; }
+        }
+
+        .sm-side { display: flex; flex-direction: column; gap: 16px; }
+        .filters-toggle {
+          display: none;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          height: 44px;
+          background: var(--card);
+          border: 1px solid var(--line);
+          border-radius: 8px;
+          color: var(--ink);
+          font-size: 14px;
+          font-weight: 500;
+          cursor: pointer;
+        }
+        .filters-count {
+          min-width: 20px;
+          height: 20px;
+          padding: 0 6px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          background: var(--ink);
+          border-radius: 10px;
+          color: var(--on-ink);
+          font-size: 12px;
+        }
+
+        @media (max-width: 850px) {
+          .sm-side { margin-bottom: 20px; }
+          .sm-side .sm-filter-sidebar { margin-bottom: 0; display: none; }
+          .sm-side .sm-filter-sidebar.open { display: block; }
+          .filters-toggle { display: flex; }
         }
       `}</style>
     </div>
