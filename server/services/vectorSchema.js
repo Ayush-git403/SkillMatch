@@ -8,6 +8,9 @@ const ensureVectorSchema = async () => {
     await sequelize.query(
       `ALTER TABLE "JobListings" ADD COLUMN IF NOT EXISTS embedding vector(${EMBEDDING_DIMENSIONS})`
     );
+    await sequelize.query(
+      `ALTER TABLE "ProfileResumes" ADD COLUMN IF NOT EXISTS embedding vector(${EMBEDDING_DIMENSIONS})`
+    );
     console.log('Vector columns ready');
   } catch (err) {
     console.error('Could not prepare vector columns:', err.message);

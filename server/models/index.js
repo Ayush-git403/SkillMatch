@@ -6,6 +6,7 @@ const Application = require('./Application');
 const Session = require('./Session');
 const Resume = require('./Resume');
 const Score = require('./Score');
+const ProfileResume = require('./ProfileResume');
 
 // Associations
 Role.hasMany(User, { foreignKey: 'role_id' });
@@ -30,4 +31,7 @@ Resume.belongsTo(Application, { foreignKey: 'application_id' });
 Application.hasOne(Score, { foreignKey: 'application_id', as: 'score', onDelete: 'CASCADE' });
 Score.belongsTo(Application, { foreignKey: 'application_id' });
 
-module.exports = { sequelize, Role, User, JobListing, Application, Session, Resume, Score };
+User.hasOne(ProfileResume, { foreignKey: 'user_id', as: 'profileResume', onDelete: 'CASCADE' });
+ProfileResume.belongsTo(User, { foreignKey: 'user_id' });
+
+module.exports = { sequelize, Role, User, JobListing, Application, Session, Resume, Score, ProfileResume };

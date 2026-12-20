@@ -153,10 +153,13 @@ const ApplicantDashboard = () => {
   const [workMode, setWorkMode] = useState("all");
   const [jobTypeFilter, setJobTypeFilter] = useState("all");
   const [sortBy, setSortBy] = useState("relevance");
+
+  const [profileResume, setProfileResume] = useState(null);
+  const [resumeLoaded, setResumeLoaded] = useState(false);
+  const [resumeBusy, setResumeBusy] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
 
   const [message, setMessage] = useState("");
-  const [uploadingId, setUploadingId] = useState(null);
 
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState({ total: 0, totalPages: 1 });
@@ -228,6 +231,22 @@ const ApplicantDashboard = () => {
     }
   };
 
+  const fetchProfileResume = async () => {
+    try {
+      const response = await api.get("/profile/resume");
+      const resume = response.data?.resume || null;
+      setProfileResume(resume);
+    } catch (error) {
+      console.error("Failed to fetch resume:", error);
+    } finally {
+      setResumeLoaded(true);
+    }
+  };
+
+  useEffect(() => {
+    fetchProfileResume();
+  }, []);
+
   // =========================================================
   // INITIAL LOAD
   // =========================================================
@@ -250,10 +269,11 @@ const ApplicantDashboard = () => {
   }, [searchInput, search, locationInput, location]);
 
   useEffect(() => {
+    if (!resumeLoaded) return;
     fetchJobs();
     fetchApplications();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, search, location, workMode, jobTypeFilter, sortBy]);
+  }, [resumeLoaded, page, search, location, workMode, jobTypeFilter, sortBy]);
 
   // =========================================================
   // GET SCORE OBJECT
@@ -348,21 +368,25 @@ const ApplicantDashboard = () => {
   const handleApply = async (jobId) => {
     try {
       setMessage("");
-      await api.post("/applications", { job_id: jobId });
-      setMessage("Application submitted successfully.");
+      const response = await api.post("/applications", { job_id: jobId });
+      setMessage(
+        response.data?.scoring
+          ? "Application submitted. Your fit score is being generated"
+          : "Application submitted",
+      );
       await fetchApplications();
     } catch (error) {
       console.error("Apply error:", error);
       setMessage(
-        error?.response?.data?.message || "Unable to submit application.",
+        error?.response?.data?.message || "Unable to submit application",
       );
     }
   };
 
-  const handleResumeUpload = async (applicationId, file) => {
+  const handleResumeUpload = async (file) => {
     if (!file) return;
     if (file.type !== "application/pdf") {
-      setMessage("Please upload a PDF resume.");
+      setMessage("Please upload a PDF resume");
       return;
     }
 
@@ -372,21 +396,22 @@ const ApplicantDashboard = () => {
     }
 
     try {
-      setUploadingId(applicationId);
+      setResumeBusy(true);
       setMessage("");
 
       const formData = new FormData();
       formData.append("resume", file);
 
-      await api.post(`/applications/${applicationId}/resume`, formData);
+      const response = await api.post("/profile/resume", formData);
 
-      setMessage("Resume uploaded. Your fit score is being generated");
-      await fetchApplications();
+      setProfileResume(response.data.resume);
+      setMessage("Resume saved. Your fit scores are being updated");
+      await Promise.all([fetchApplications(), fetchJobs()]);
     } catch (error) {
       console.error("Resume upload error:", error);
-      setMessage(error?.response?.data?.message || "Resume upload failed.");
+      setMessage(error?.response?.data?.message || "Resume upload failed");
     } finally {
-      setUploadingId(null);
+      setResumeBusy(false);
     }
   };
 
@@ -406,6 +431,23 @@ const ApplicantDashboard = () => {
     setSelectedJob(job);
     setActiveTab("jobs");
   };
+
+  const resumeInput = (label, secondary = false) => (
+    <label className={secondary ? "resume-upload secondary" : "resume-upload"}>
+      <input
+        type="file"
+        accept=".pdf,application/pdf"
+        disabled={resumeBusy}
+        onChange={(e) => {
+          const file = e.target.files[0];
+          e.target.value = "";
+          handleResumeUpload(file);
+        }}
+      />
+      <IconUpload />
+      <span>{resumeBusy ? "Uploading" : label}</span>
+    </label>
+  );
 
   // Search is performed by the backend using semantic embeddings.
   // Only location and job-type filters are applied locally.
@@ -430,7 +472,7 @@ const ApplicantDashboard = () => {
           <div className="sm-search-container">
             <div className="sm-hero-copy">
               <h1>Find roles that fit your resume</h1>
-              <p>Apply to a role and upload your resume to see how well it fits</p>
+              <p>Save your resume once and see how well you fit every role</p>
             </div>
 
             <div className="sm-search-box">
@@ -589,11 +631,34 @@ const ApplicantDashboard = () => {
                 ))}
               </div>
 
-              <div className="ai-sidebar-card">
-                <h4>Check your fit</h4>
-                <p>Apply to a role, then upload your resume to see how well it matches</p>
-              </div>
             </aside>
+
+            <div className="resume-card">
+              <h4>Your resume</h4>
+              {profileResume ? (
+                <>
+                  <p className="resume-file" title={profileResume.original_file_name}>
+                    {profileResume.original_file_name || "resume.pdf"}
+                  </p>
+                  <small>
+                    Saved{" "}
+                    {new Date(profileResume.updatedAt).toLocaleDateString(
+                      "en-IN",
+                      { day: "numeric", month: "short", year: "numeric" },
+                    )}
+                  </small>
+                  {resumeInput("Replace resume", true)}
+                </>
+              ) : (
+                <>
+                  <p>
+                    Upload your resume once to rank roles by fit and score
+                    every application
+                  </p>
+                  {resumeInput("Upload PDF resume")}
+                </>
+              )}
+            </div>
             </div>
 
             {/* JOB LIST */}
@@ -786,7 +851,17 @@ const ApplicantDashboard = () => {
                       return (
                         <div className="ai-match-card">
                           <h3>Check your fit</h3>
-                          <p>Apply, then upload your resume to get a fit score</p>
+                          {profileResume ? (
+                            <p>Apply to get your fit score for this role</p>
+                          ) : (
+                            <>
+                              <p>
+                                Upload your resume once to see how well you
+                                match every role
+                              </p>
+                              {resumeInput("Upload PDF resume")}
+                            </>
+                          )}
                         </div>
                       );
                     }
@@ -794,25 +869,9 @@ const ApplicantDashboard = () => {
                     if (!application.resume_url) {
                       return (
                         <div className="ai-match-card">
-                          <h3>Upload your resume</h3>
-                          <p>Upload a PDF resume to calculate your fit score</p>
-                          <label className="resume-upload">
-                            <input
-                              type="file"
-                              accept=".pdf"
-                              onChange={(e) => {
-                                const file = e.target.files[0];
-                                e.target.value = "";
-                                handleResumeUpload(application.id, file);
-                              }}
-                            />
-                            <IconUpload />
-                            <span>
-                              {uploadingId === application.id
-                                ? "Uploading"
-                                : "Upload PDF resume"}
-                            </span>
-                          </label>
+                          <h3>Add your resume</h3>
+                          <p>Upload a PDF resume to get your fit score</p>
+                          {resumeInput("Upload PDF resume")}
                         </div>
                       );
                     }
@@ -968,24 +1027,8 @@ const ApplicantDashboard = () => {
 
                         {!application.resume_url ? (
                           <div className="application-upload">
-                            <p>Upload your resume to get your fit score</p>
-                            <label className="resume-upload">
-                              <input
-                                type="file"
-                                accept=".pdf"
-                                onChange={(e) => {
-                                  const file = e.target.files[0];
-                                  e.target.value = "";
-                                  handleResumeUpload(application.id, file);
-                                }}
-                              />
-                              <IconUpload />
-                              <span>
-                                {uploadingId === application.id
-                                  ? "Uploading"
-                                  : "Upload resume"}
-                              </span>
-                            </label>
+                            <p>Add your resume to get your fit score</p>
+                            {resumeInput("Upload resume")}
                           </div>
                         ) : status === "pending" || status === "processing" ? (
                           <div className="score-pending">
@@ -1390,6 +1433,15 @@ const ApplicantDashboard = () => {
           color: var(--on-ink);
           font-size: 12px;
         }
+
+        .resume-card { padding: 20px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+        .resume-card h4 { margin: 0 0 8px; font-size: 14px; font-weight: 500; line-height: 20px; }
+        .resume-card p { margin: 0 0 12px; color: var(--text-2); font-size: 13px; line-height: 20px; }
+        .resume-card .resume-file { margin: 0 0 4px; color: var(--ink); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .resume-card small { display: block; margin-bottom: 16px; color: var(--muted); font-size: 12px; }
+        .resume-card .resume-upload { width: 100%; }
+        .resume-upload.secondary { background: var(--card); border: 1px solid var(--line); color: var(--ink); }
+        .resume-upload.secondary:hover { background: var(--raised); border-color: var(--line-strong); }
 
         @media (max-width: 850px) {
           .sm-side { margin-bottom: 20px; }

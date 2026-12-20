@@ -1,4 +1,9 @@
 const { Application, JobListing, User } = require("../models");
+const { kick } = require("../services/scoreQueue");
+const {
+  getProfileResume,
+  copyToApplication,
+} = require("../services/profileResumeService");
 
 // APPLY TO JOB (Applicant only)
 const applyToJob = async (req, res) => {
@@ -25,9 +30,21 @@ const applyToJob = async (req, res) => {
       status: "pending",
     });
 
-    res
-      .status(201)
-      .json({ message: "Application submitted successfully", application });
+    const profile = await getProfileResume(req.user.id);
+    if (profile) {
+      await copyToApplication(
+        application.id,
+        profile.parsed_text,
+        profile.original_file_name,
+      );
+      kick();
+    }
+
+    res.status(201).json({
+      message: "Application submitted successfully",
+      application,
+      scoring: Boolean(profile),
+    });
   } catch (err) {
     res.status(500).json({ message: "Server error", error: err.message });
   }

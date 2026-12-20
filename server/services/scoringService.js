@@ -1,5 +1,5 @@
 const { getEmbedding } = require("./embeddingClient");
-const { Resume, Score, Application, JobListing } = require("../models");
+const { Resume, Score, Application, JobListing, sequelize } = require("../models");
 
 const SEMANTIC_LOW = 0.65;
 const SEMANTIC_HIGH = 0.85;
@@ -73,6 +73,33 @@ function skillCoverage(resumeText, skills) {
   return { matched, total: list.length };
 }
 
+function parseVector(text) {
+  if (!text) return null;
+  try {
+    const vector = JSON.parse(text);
+    return Array.isArray(vector) ? vector : null;
+  } catch {
+    return null;
+  }
+}
+
+async function loadStoredEmbeddings(applicationId) {
+  const [row] = await sequelize.query(
+    `
+    SELECT
+      CAST(j.embedding AS text) AS job_embedding,
+      CAST(p.embedding AS text) AS resume_embedding,
+      p.parsed_text AS profile_text
+    FROM "Applications" a
+    JOIN "JobListings" j ON j.id = a.job_id
+    LEFT JOIN "ProfileResumes" p ON p.user_id = a.applicant_id
+    WHERE a.id = :applicationId
+    `,
+    { replacements: { applicationId }, type: sequelize.QueryTypes.SELECT },
+  );
+  return row || {};
+}
+
 function cosineSimilarity(vecA, vecB) {
   let dotProduct = 0;
   let normA = 0;
@@ -132,9 +159,16 @@ async function scoreApplication(applicationId) {
       .filter(Boolean)
       .join("\n");
 
+    const stored = await loadStoredEmbeddings(applicationId);
+    const storedResume =
+      stored.profile_text === resumeText
+        ? parseVector(stored.resume_embedding)
+        : null;
+    const storedJob = parseVector(stored.job_embedding);
+
     const [resumeEmbedding, jobEmbedding] = await Promise.all([
-      getEmbedding(resumeText),
-      getEmbedding(jobText),
+      storedResume || getEmbedding(resumeText),
+      storedJob || getEmbedding(jobText),
     ]);
 
     const similarity = cosineSimilarity(resumeEmbedding, jobEmbedding);
