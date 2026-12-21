@@ -8,6 +8,7 @@ const Resume = require('./Resume');
 const Score = require('./Score');
 const ProfileResume = require('./ProfileResume');
 const ResumeChunk = require('./ResumeChunk');
+const JobCoach = require('./JobCoach');
 
 // Associations
 Role.hasMany(User, { foreignKey: 'role_id' });
@@ -38,4 +39,8 @@ ProfileResume.belongsTo(User, { foreignKey: 'user_id' });
 User.hasMany(ResumeChunk, { foreignKey: 'user_id', as: 'resumeChunks', onDelete: 'CASCADE' });
 ResumeChunk.belongsTo(User, { foreignKey: 'user_id' });
 
-module.exports = { sequelize, Role, User, JobListing, Application, Session, Resume, Score, ProfileResume, ResumeChunk };
+User.hasMany(JobCoach, { foreignKey: 'user_id', onDelete: 'CASCADE' });
+JobCoach.belongsTo(User, { foreignKey: 'user_id' });
+JobCoach.belongsTo(JobListing, { foreignKey: 'job_id', onDelete: 'CASCADE' });
+
+module.exports = { sequelize, Role, User, JobListing, Application, Session, Resume, Score, ProfileResume, ResumeChunk, JobCoach };

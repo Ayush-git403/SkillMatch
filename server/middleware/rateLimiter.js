@@ -31,4 +31,13 @@ const resumeUploadLimiter = rateLimit({
   message: { message: 'Too many resume upload attempts. Please try again later.' },
 });
 
-module.exports = { loginLimiter, resumeUploadLimiter };
+const coachLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => String(req.user.id),
+  message: { message: 'Too many AI requests. Please try again later.' },
+});
+
+module.exports = { loginLimiter, resumeUploadLimiter, coachLimiter };
