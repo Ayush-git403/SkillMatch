@@ -3,6 +3,7 @@ const { getEmbedding } = require('../services/embeddingClient');
 const { extractResumeText, ResumeError } = require('../services/resumeParser');
 const { copyToApplication, countProcessingScores } = require('../services/profileResumeService');
 const { kick } = require('../services/scoreQueue');
+const { indexResume, clearResumeChunks } = require('../services/ragService');
 
 const getMyResume = async (req, res) => {
   try {
@@ -61,6 +62,13 @@ const saveMyResume = async (req, res) => {
     }
 
     kick();
+
+    await clearResumeChunks(userId);
+    try {
+      await indexResume(userId, text);
+    } catch (indexError) {
+      console.error('INDEX RESUME ERROR:', indexError.message);
+    }
 
     const saved = await ProfileResume.findOne({
       where: { user_id: userId },
