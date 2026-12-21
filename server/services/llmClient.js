@@ -1,5 +1,5 @@
 const MISTRAL_CHAT_URL = 'https://api.mistral.ai/v1/chat/completions';
-const MAX_ATTEMPTS = 3;
+const MAX_ATTEMPTS = 4;
 
 class LlmError extends Error {
   constructor(message, status) {
@@ -14,8 +14,16 @@ const getModel = () => process.env.LLM_MODEL || 'mistral-small-latest';
 
 const retryDelay = (response, attempt) => {
   const header = response ? Number(response.headers.get('retry-after')) : NaN;
-  if (Number.isFinite(header) && header >= 0) return Math.min(header, 10) * 1000;
-  return 1000 * 2 ** attempt;
+  if (Number.isFinite(header) && header >= 0) return Math.min(header, 15) * 1000;
+  return 2000 * 2 ** attempt;
+};
+
+const rateLimitInfo = (response) => {
+  if (typeof response.headers.entries !== 'function') return '';
+  const found = [...response.headers.entries()]
+    .filter(([name]) => name === 'retry-after' || name.startsWith('x-ratelimit'))
+    .map(([name, value]) => `${name}=${value}`);
+  return found.length ? ` [${found.join(', ')}]` : '';
 };
 
 async function chat({
@@ -69,8 +77,9 @@ async function chat({
       }
 
       const errorBody = (await response.text()).slice(0, 300);
+      const limits = response.status === 429 ? rateLimitInfo(response) : '';
       throw new LlmError(
-        `Mistral chat request failed (${response.status}): ${errorBody}`,
+        `Mistral chat request failed (${response.status}): ${errorBody}${limits}`,
         response.status === 429 ? 429 : 502
       );
     } catch (err) {
