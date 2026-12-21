@@ -2,11 +2,34 @@ const MISTRAL_CHAT_URL = 'https://api.mistral.ai/v1/chat/completions';
 const MAX_ATTEMPTS = 4;
 
 class LlmError extends Error {
-  constructor(message, status) {
+  constructor(message, status, retryAfter) {
     super(message);
     this.status = status;
+    this.retryAfter = retryAfter;
   }
 }
+
+const recentCalls = [];
+
+const takeSlot = () => {
+  const limit = Number(process.env.LLM_RPM) || 2;
+  const now = Date.now();
+
+  while (recentCalls.length && now - recentCalls[0] > 60000) {
+    recentCalls.shift();
+  }
+
+  if (recentCalls.length >= limit) {
+    const wait = Math.max(1, Math.ceil((60000 - (now - recentCalls[0])) / 1000));
+    throw new LlmError(
+      `The AI assistant is busy. Try again in about ${wait} seconds`,
+      429,
+      wait
+    );
+  }
+
+  recentCalls.push(now);
+};
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -36,6 +59,8 @@ async function chat({
   if (!process.env.MISTRAL_API_KEY) {
     throw new LlmError('MISTRAL_API_KEY is not set in environment', 500);
   }
+
+  takeSlot();
 
   const body = {
     model: getModel(),
