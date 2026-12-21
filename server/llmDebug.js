@@ -1,5 +1,5 @@
 require("dotenv").config();
-const { chat, chatJson } = require("./services/llmClient");
+const { chat, chatJson } = require("./services/llmclient");
 
 const run = async () => {
   const started = Date.now();
@@ -7,7 +7,11 @@ const run = async () => {
     messages: [{ role: "user", content: "Reply with the single word: ready" }],
     maxTokens: 10,
   });
-  console.log("chat:", text.content, `(${text.model}, ${Date.now() - started} ms)`);
+  console.log(
+    "chat:",
+    text.content,
+    `(${text.provider} ${text.model}, ${Date.now() - started} ms)`,
+  );
 
   const json = await chatJson({
     messages: [

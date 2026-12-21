@@ -1,5 +1,5 @@
 require("dotenv").config();
-const { User } = require("./models");
+const { User, ProfileResume } = require("./models");
 const { getEmbedding } = require("./services/embeddingClient");
 const {
   ensureResumeIndexed,
@@ -18,8 +18,15 @@ const run = async () => {
   const user = await User.findOne({ where: { email } });
   if (!user) throw new Error(`No user with email ${email}`);
 
-  const indexed = await ensureResumeIndexed(user.id);
-  if (indexed) console.log("Resume was not indexed yet, indexed it now.");
+  const profile = await ProfileResume.findOne({ where: { user_id: user.id } });
+  if (!profile) {
+    console.log(
+      "\nThis user has no saved resume. Upload one in the app first (Your resume card), then run this again.",
+    );
+  } else {
+    const indexed = await ensureResumeIndexed(user.id);
+    if (indexed) console.log("Resume was not indexed yet, indexed it now.");
+  }
 
   const embedding = await getEmbedding(question);
   const [chunks, jobs] = await Promise.all([
