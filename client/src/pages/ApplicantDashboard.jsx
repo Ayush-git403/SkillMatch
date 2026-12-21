@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import api from "../api/axios";
 import ScoreRing from "../components/ScoreRing";
+import JobCoach from "../components/JobCoach";
 import "../theme.css";
 
 // ============================================================
@@ -968,6 +969,12 @@ const ApplicantDashboard = () => {
                       </div>
                     );
                   })()}
+
+                  <JobCoach
+                    key={selectedJob.id}
+                    jobId={selectedJob.id}
+                    hasResume={Boolean(profileResume)}
+                  />
 
                   <section className="job-description">
                     <h2>About this role</h2>
