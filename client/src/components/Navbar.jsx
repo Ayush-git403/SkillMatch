@@ -8,9 +8,9 @@ const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const onApplicant = location.pathname === "/applicant";
-  const onApplications =
-    onApplicant &&
-    new URLSearchParams(location.search).get("tab") === "applications";
+  const tab = new URLSearchParams(location.search).get("tab");
+  const onApplications = onApplicant && tab === "applications";
+  const onAssistant = onApplicant && tab === "assistant";
 
   const [profileOpen, setProfileOpen] = useState(false);
   const [theme, setTheme] = useState(
@@ -98,7 +98,7 @@ const Navbar = () => {
               <Link
                 to="/applicant"
                 className={
-                  onApplicant && !onApplications
+                  onApplicant && !onApplications && !onAssistant
                     ? "skillmatch-nav-link active"
                     : "skillmatch-nav-link"
                 }
@@ -115,6 +115,17 @@ const Navbar = () => {
                 }
               >
                 My applications
+              </Link>
+
+              <Link
+                to="/applicant?tab=assistant"
+                className={
+                  onAssistant
+                    ? "skillmatch-nav-link active"
+                    : "skillmatch-nav-link"
+                }
+              >
+                Assistant
               </Link>
             </>
           )}
@@ -285,6 +296,26 @@ const Navbar = () => {
 
                   <div className="dropdown-divider" />
 
+                  {user?.role === "applicant" && (
+                    <>
+                      {[
+                        ["/applicant", "Find jobs"],
+                        ["/applicant?tab=applications", "My applications"],
+                        ["/applicant?tab=assistant", "Assistant"],
+                      ].map(([path, label]) => (
+                        <Link
+                          key={path}
+                          to={path}
+                          className="dropdown-item dropdown-mobile"
+                          onClick={() => setProfileOpen(false)}
+                        >
+                          <span className="dropdown-icon" />
+                          {label}
+                        </Link>
+                      ))}
+                      <div className="dropdown-divider dropdown-mobile" />
+                    </>
+                  )}
 
                   <Link
                     to={dashboardPath}
@@ -578,6 +609,7 @@ const Navbar = () => {
           transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
         }
         .dropdown-item:hover { background: var(--raised); color: var(--ink); }
+        .dropdown-mobile { display: none; }
         .dropdown-icon { width: 16px; height: 16px; display: flex; color: var(--muted); }
         .dropdown-item:hover .dropdown-icon { color: var(--ink); }
         .logout-item:hover { color: var(--negative); }
@@ -595,6 +627,8 @@ const Navbar = () => {
         }
 
         @media (max-width: 700px) {
+          .dropdown-item.dropdown-mobile { display: flex; }
+          .dropdown-divider.dropdown-mobile { display: block; }
           .skillmatch-navbar-inner { padding: 0 16px; }
           .skillmatch-nav-links { display: none; }
           .profile-text { display: none; }

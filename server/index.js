@@ -43,6 +43,9 @@ app.use('/api/profile', profileRouter);
 const coachRouter = require('./routes/coachRouter');
 app.use('/api/coach', coachRouter);
 
+const assistantRouter = require('./routes/assistantRouter');
+app.use('/api/assistant', assistantRouter);
+
 app.get('/health', async (req, res) => {
   try {
     await sequelize.query('SELECT 1');

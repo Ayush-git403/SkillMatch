@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import api from "../api/axios";
 import ScoreRing from "../components/ScoreRing";
 import JobCoach from "../components/JobCoach";
+import Assistant from "../components/Assistant";
 import "../theme.css";
 
 // ============================================================
@@ -114,10 +115,10 @@ const ApplicantDashboard = () => {
   const [myApplications, setMyApplications] = useState([]);
 
   const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get("tab");
   const activeTab =
-    searchParams.get("tab") === "applications" ? "applications" : "jobs";
-  const setActiveTab = (tab) =>
-    setSearchParams(tab === "applications" ? { tab } : {});
+    tabParam === "applications" || tabParam === "assistant" ? tabParam : "jobs";
+  const setActiveTab = (tab) => setSearchParams(tab === "jobs" ? {} : { tab });
   const [selectedJob, setSelectedJob] = useState(null);
 
   const [searchInput, setSearchInput] = useState("");
@@ -987,6 +988,16 @@ const ApplicantDashboard = () => {
               )}
             </aside>
           </div>
+        )}
+
+        {/* ASSISTANT TAB */}
+        {activeTab === "assistant" && (
+          <Assistant
+            hasResume={Boolean(profileResume)}
+            resumeLoaded={resumeLoaded}
+            onOpenJob={openJob}
+            onGoToJobs={() => setActiveTab("jobs")}
+          />
         )}
 
         {/* APPLICATIONS TAB */}
