@@ -1,5 +1,5 @@
 require("dotenv").config();
-const { chat, chatJson } = require("./services/llmclient");
+const { chat, chatJson } = require("./services/llmClient");
 
 const run = async () => {
   const started = Date.now();

@@ -1,5 +1,5 @@
 const { ProfileResume } = require('../models');
-const { chatJson } = require('./llmclient');
+const { chatJson } = require('./llmClient');
 const { getEmbedding } = require('./embeddingClient');
 const { ensureResumeIndexed, retrieveResumeChunks, retrieveJobs } = require('./ragService');
 const { loadProfileForMatching } = require('./profileResumeService');
