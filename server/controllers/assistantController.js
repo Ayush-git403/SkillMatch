@@ -1,4 +1,4 @@
-const { LlmError } = require('../services/llmclient');
+const { LlmError } = require('../services/llmClient');
 const { answer, AssistantError } = require('../services/assistantService');
 
 const sendError = (res, err) => {
